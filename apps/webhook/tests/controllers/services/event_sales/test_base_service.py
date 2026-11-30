@@ -143,6 +143,32 @@ class TestEventSalesBaseService:
         repository.save.assert_awaited_once()
 
     @pytest.mark.asyncio
+    async def test_save_event_stores_unparsed_text_for_parse_error(
+        self,
+        service,
+        repository,
+    ):
+        repository.save.return_value = 43
+
+        context = SalesEventContext(
+            correlation_id="corr-id",
+            gateway="lous",
+            headers={"content-type": "application/json"},
+            original_body={},
+            raw_text="nao-json",
+            parse_error="invalid_json",
+        )
+
+        result = await service.save_event(context)
+
+        assert result == 43
+
+        repository.save.assert_awaited_once()
+        saved_payload = repository.save.await_args.args[0]
+        assert saved_payload.body == {"_unparsed_text": "nao-json"}
+        assert saved_payload.raw_payload == {"_unparsed_text": "nao-json"}
+
+    @pytest.mark.asyncio
     async def test_publish_event(
         self,
         service,

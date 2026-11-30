@@ -49,6 +49,8 @@ class TestSalesEventContext:
         assert context.gateway == "grummer"
         assert context.headers == {"Content-Type": "application/json"}
         assert context.original_body == {"key": "value"}
+        assert context.raw_text is None
+        assert context.parse_error is None
         assert context.validated_body is None
         assert context.decrypted_body is None
         assert context.schema_valid is False
@@ -96,6 +98,8 @@ class TestSalesEventContext:
             original_body={},
         )
 
+        assert context.raw_text is None
+        assert context.parse_error is None
         assert context.validated_body is None
         assert context.decrypted_body is None
         assert context.schema_valid is False

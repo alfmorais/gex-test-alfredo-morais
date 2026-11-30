@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     RABBITMQ_USER: str
     RABBITMQ_PASSWORD: str
 
+    MAX_BODY_BYTES: int = 262144
+
     # The repository historically uses GRUMER_ (one "m"); accept the
     # GRUMMER_ spelling used by the specification as well.
     GRUMER_SECRET_KEY: str = Field(
@@ -56,3 +58,11 @@ class Settings(BaseSettings):
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return Settings()
+
+
+def __getattr__(name: str) -> Settings:
+    # Compatibility with older tests/code that access ``settings`` as a
+    # module attribute; the value is still resolved lazily and cached.
+    if name == "settings":
+        return get_settings()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
