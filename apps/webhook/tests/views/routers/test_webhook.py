@@ -101,6 +101,60 @@ class TestWebhookRouter:
         controller_instance.execute.assert_awaited_once()
 
     @pytest.mark.asyncio
+    @patch("src.views.routers.webhook.get_session")
+    @patch("src.views.routers.webhook.EventSalesController")
+    async def test_receive_webhook_filters_sensitive_headers(
+        self,
+        controller_mock,
+        get_session_mock,
+        app,
+    ):
+        session = AsyncMock()
+
+        context_manager = AsyncMock()
+        context_manager.__aenter__.return_value = session
+        context_manager.__aexit__.return_value = None
+
+        get_session_mock.return_value = context_manager
+
+        captured_context = {}
+
+        async def execute(context):
+            captured_context.update(context.__dict__)
+            return Response(status_code=status.HTTP_200_OK)
+
+        controller_instance = AsyncMock()
+        controller_instance.execute.side_effect = execute
+
+        controller_mock.return_value = controller_instance
+
+        transport = ASGITransport(app=app)
+
+        async with AsyncClient(
+            transport=transport,
+            base_url="http://test",
+        ) as client:
+            response = await client.post(
+                "/webhook/grummer",
+                json={"body": {}},
+                headers={
+                    "Authorization": "Bearer x",
+                    "Cookie": "a=b",
+                    "X-Api-Key": "secret",
+                    "X-Correlation-ID": "abc",
+                },
+            )
+
+        assert response.status_code == status.HTTP_200_OK
+
+        headers = captured_context["headers"]
+        assert "authorization" not in headers
+        assert "cookie" not in headers
+        assert "x-api-key" not in headers
+        assert headers["content-type"] == "application/json"
+        assert headers["x-correlation-id"] == "abc"
+
+    @pytest.mark.asyncio
     async def test_invalid_gateway(
         self,
         app,

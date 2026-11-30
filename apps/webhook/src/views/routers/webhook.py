@@ -12,6 +12,7 @@ from src.models.queue.publisher_event import RabbitPublisher
 from src.models.repositories.raw_payload_repository import RawPayloadRepository
 from src.views.enum.gateways import Gateway
 from src.views.schemas.sales_event_context import SalesEventContext
+from src.views.security.headers import filter_persisted_headers
 
 webhook_router = APIRouter(prefix="/webhook", tags=["Webhook"])
 
@@ -23,7 +24,7 @@ async def receive_webhook(
     context = SalesEventContext(
         correlation_id=request.state.correlation_id,
         gateway=gateway.value,
-        headers=dict(request.headers),
+        headers=filter_persisted_headers(request.headers),
         original_body=body,
     )
     async with get_session(request.app.state.engine) as session:
