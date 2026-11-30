@@ -8,5 +8,5 @@ class LousEventSalesService(EventSalesBaseService):
     async def decrypt_event(
         self, context: SalesEventContext
     ) -> SalesEventContext:
-        context.decrypted_body = context.original_body["body"]
+        context.decrypted_body = context.original_body
         return context

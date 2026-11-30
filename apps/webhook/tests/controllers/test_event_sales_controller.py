@@ -9,6 +9,9 @@ from starlette.responses import Response
 from src.controllers.event_sales_controller import (
     EventSalesController,
 )
+from src.controllers.services.event_sales.grummer_service import (
+    GrummerEventSalesService,
+)
 from src.controllers.services.event_sales.lous_service import (
     LousEventSalesService,
 )
@@ -115,28 +118,26 @@ class TestEventSalesController:
             gateway="lous",
             headers={"content-type": "application/json"},
             original_body={
-                "body": {
-                    "transaction_id": "ORD-2026-010140",
-                    "transaction_time": "2026-01-01T00:00:00Z",
-                    "customer": {
-                        "email": "sarah.rodriguez3629@aol.com",
-                        "first_name": "Sarah",
-                        "last_name": "Rodriguez",
-                        "phone": "+13205400259",
-                        "country": "US",
-                    },
-                    "product": {
-                        "id": "PROD-001",
-                        "name": "Product",
-                        "niche": "x",
-                        "quantity": 1,
-                    },
-                    "payment": {
-                        "status": "approved",
-                        "amount_usd": 1,
-                        "method": "pix",
-                    },
-                }
+                "transaction_id": "ORD-2026-010140",
+                "transaction_time": "2026-01-01T00:00:00Z",
+                "customer": {
+                    "email": "sarah.rodriguez3629@aol.com",
+                    "first_name": "Sarah",
+                    "last_name": "Rodriguez",
+                    "phone": "+13205400259",
+                    "country": "US",
+                },
+                "product": {
+                    "id": "PROD-001",
+                    "name": "Product",
+                    "niche": "x",
+                    "quantity": 1,
+                },
+                "payment": {
+                    "status": "approved",
+                    "amount_usd": 1,
+                    "method": "pix",
+                },
             },
         )
 
@@ -155,6 +156,108 @@ class TestEventSalesController:
         assert payload["errors"][0]["type"] == "missing"
         assert set(payload["errors"][0]) == {"loc", "type", "msg"}
         assert payload["raw_payload_id"] == 42
+
+    @pytest.mark.asyncio
+    async def test_lous_envelope_body_fails_schema(self):
+        repository = AsyncMock()
+        repository.save.return_value = 43
+
+        publisher = AsyncMock()
+        service = LousEventSalesService(
+            repository=repository,
+            publisher=publisher,
+        )
+        controller = EventSalesController(service)
+
+        envelope = {
+            "gateway": "lous",
+            "headers": {"Content-Type": "application/json"},
+            "body": {
+                "transaction_id": "ORD-2026-010140",
+                "transaction_time": "2026-01-01T00:00:00Z",
+                "event": "order.approved",
+                "customer": {
+                    "email": "sarah.rodriguez3629@example.com",
+                    "first_name": "Sarah",
+                    "last_name": "Rodriguez",
+                    "phone": "+13205400259",
+                    "country": "US",
+                },
+                "product": {
+                    "id": "PROD-001",
+                    "name": "Product",
+                    "niche": "x",
+                    "quantity": 1,
+                },
+                "payment": {
+                    "status": "approved",
+                    "amount_usd": 1,
+                    "method": "pix",
+                },
+            },
+        }
+
+        context = SalesEventContext(
+            correlation_id="corr-id",
+            gateway="lous",
+            headers={"content-type": "application/json"},
+            original_body=envelope,
+        )
+
+        response = await controller.execute(context)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert context.decrypt_failed is False
+        assert context.decrypted_body == envelope
+        assert context.schema_valid is False
+
+        publish_kwargs = publisher.publish.await_args.kwargs
+        assert publish_kwargs["queue_name"] == Queues.SCHEMA_FAILED.value
+
+    @pytest.mark.asyncio
+    async def test_missing_grummer_header_is_persisted_as_decrypt_failure(
+        self,
+    ):
+        repository = AsyncMock()
+        repository.save.return_value = 44
+
+        publisher = AsyncMock()
+        service = GrummerEventSalesService(
+            repository=repository,
+            publisher=publisher,
+        )
+        controller = EventSalesController(service)
+
+        original_body = {
+            "iv": "AAAAAAAAAAAAAAAAAAAAAA==",
+            "ciphertext": "AAAAAAAAAAAAAAAAAAAAAA==",
+        }
+        context = SalesEventContext(
+            correlation_id="corr-id",
+            gateway="grummer",
+            headers={"content-type": "application/json"},
+            original_body=original_body,
+        )
+
+        response = await controller.execute(context)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert context.decrypt_failed is True
+        assert context.validation_errors == [
+            {"reason": "missing_encryption_header"}
+        ]
+
+        repository.save.assert_awaited_once()
+        saved_payload = repository.save.await_args.args[0]
+        assert json.loads(saved_payload.body) == original_body
+        assert saved_payload.decrypted_body == {}
+
+        publish_kwargs = publisher.publish.await_args.kwargs
+        assert publish_kwargs["queue_name"] == Queues.DECRYPT_FAILED.value
+        assert publish_kwargs["payload"]["errors"] == [
+            {"reason": "missing_encryption_header"}
+        ]
+        assert publish_kwargs["payload"]["raw_payload_id"] == 44
 
     @pytest.mark.asyncio
     async def test_execute_duplicate_event(

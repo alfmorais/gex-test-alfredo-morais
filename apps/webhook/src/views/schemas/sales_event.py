@@ -12,20 +12,6 @@ class BaseHeaders(BaseModel):
     content_type: str = Field(..., alias="content-type")
 
 
-class EncryptedSalesEventHeaders(BaseHeaders):
-    x_gr_encrypted: bool = Field(default=False, alias="X-GR-Encrypted")
-
-
-class EncryptedSalesEventBody(BaseModel):
-    iv: str
-    ciphertext: str
-
-
-class EncryptedSalesEvent(BaseModel):
-    headers: EncryptedSalesEventHeaders
-    body: EncryptedSalesEventBody
-
-
 class Customer(BaseModel):
     first_name: str = Field(alias="first_name")
     last_name: str = Field(alias="last_name")
