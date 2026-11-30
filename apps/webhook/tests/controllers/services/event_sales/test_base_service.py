@@ -141,6 +141,62 @@ class TestEventSalesBaseService:
         assert context.raw_payload_id == 42
 
         repository.save.assert_awaited_once()
+        saved_payload = repository.save.await_args.args[0]
+        assert isinstance(saved_payload.body, dict)
+        assert isinstance(saved_payload.headers, dict)
+        assert isinstance(saved_payload.raw_payload, dict)
+        assert isinstance(saved_payload.decrypted_body, dict)
+
+    @pytest.mark.asyncio
+    async def test_save_event_stores_objects_not_strings(
+        self,
+        service,
+        repository,
+    ):
+        repository.save.return_value = 45
+
+        context = SalesEventContext(
+            correlation_id="corr-id",
+            gateway="grummer",
+            headers={"content-type": "application/json"},
+            original_body={"foo": "bar"},
+            decrypted_body={"foo": "bar"},
+            validated_body=self.make_validated_body(),
+        )
+
+        await service.save_event(context)
+
+        raw = repository.save.await_args.args[0]
+        assert isinstance(raw.body, dict)
+        assert isinstance(raw.headers, dict)
+        assert isinstance(raw.raw_payload, dict)
+        assert isinstance(raw.decrypted_body, dict)
+        assert raw.body == {"foo": "bar"}
+        assert raw.raw_payload == {"foo": "bar"}
+
+    @pytest.mark.asyncio
+    async def test_save_event_stores_none_when_decrypt_failed(
+        self,
+        service,
+        repository,
+    ):
+        repository.save.return_value = 46
+
+        context = SalesEventContext(
+            correlation_id="corr-id",
+            gateway="grummer",
+            headers={"content-type": "application/json"},
+            original_body={"iv": "x", "ciphertext": "y"},
+            decrypt_failed=True,
+        )
+
+        await service.save_event(context)
+
+        raw = repository.save.await_args.args[0]
+        assert raw.decrypted_body is None
+        assert isinstance(raw.body, dict)
+        assert isinstance(raw.headers, dict)
+        assert isinstance(raw.raw_payload, dict)
 
     @pytest.mark.asyncio
     async def test_save_event_stores_unparsed_text_for_parse_error(
