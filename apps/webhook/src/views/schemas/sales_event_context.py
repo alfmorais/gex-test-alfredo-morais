@@ -11,6 +11,9 @@ class SalesEventContext:
     gateway: str
     headers: dict
     original_body: dict
+    raw_text: str | None = None
+    parse_error: str | None = None
+
     validated_body: SalesEvent | None = None
 
     decrypted_body: dict | None = None

@@ -20,6 +20,20 @@ def test_accepts_specification_spelling():
     assert settings.GRUMER_SECRET_KEY == "aa" * 32
 
 
+def test_max_body_bytes_default(monkeypatch):
+    monkeypatch.delenv("MAX_BODY_BYTES", raising=False)
+
+    settings = Settings()
+
+    assert settings.MAX_BODY_BYTES == 262144
+
+
+def test_module_level_settings_alias_is_lazy(monkeypatch):
+    monkeypatch.setattr("src.settings.settings.MAX_BODY_BYTES", 10)
+
+    assert get_settings().MAX_BODY_BYTES == 10
+
+
 @pytest.mark.parametrize("invalid_key", ["ab" * 31, "zz" * 32])
 def test_invalid_secret_key_prevents_settings_creation(invalid_key):
     with pytest.raises(ValidationError, match="64 hex chars"):

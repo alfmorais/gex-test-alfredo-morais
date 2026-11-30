@@ -260,6 +260,32 @@ class TestEventSalesController:
         assert publish_kwargs["payload"]["raw_payload_id"] == 44
 
     @pytest.mark.asyncio
+    async def test_execute_parse_error_skips_decrypt_and_validation(
+        self,
+        controller,
+        service,
+        context,
+    ):
+        context.parse_error = "invalid_json"
+        context.raw_text = "nao-json"
+        service.save_event.return_value = 7
+
+        response = await controller.execute(context)
+
+        assert response.status_code == status.HTTP_200_OK
+        service.decrypt_event.assert_not_called()
+        service.validate_event.assert_not_called()
+        service.check_idempotency.assert_not_called()
+        service.save_event.assert_awaited_once()
+
+        publish_kwargs = service.publish_event.await_args.kwargs
+        assert publish_kwargs["queue_name"] == Queues.SCHEMA_FAILED.value
+        assert publish_kwargs["payload"]["errors"] == [
+            {"reason": "invalid_json"}
+        ]
+        assert publish_kwargs["payload"]["raw_payload_id"] == 7
+
+    @pytest.mark.asyncio
     async def test_execute_duplicate_event(
         self,
         controller,

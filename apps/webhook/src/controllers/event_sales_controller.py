@@ -21,6 +21,11 @@ class EventSalesController:
             f"Received event for gateway: {context.gateway}"
         )
 
+        if context.parse_error:
+            context.validation_errors.append({"reason": context.parse_error})
+            context.schema_valid = False
+            return await self._handle_schema_validation_failed(context)
+
         context = await self._service.decrypt_event(context)
 
         if context.decrypt_failed:
