@@ -25,6 +25,28 @@ Antes de rodar o projeto, você precisa ter instalado:
 - Docker Compose
 
 
+## 🔐 Configuração de segredos
+
+Nenhum segredo real é versionado. Antes de subir a stack, crie o arquivo local `.env` na raiz a partir do exemplo:
+
+```bash
+cp .env.example .env
+# edite o .env e defina os valores reais
+```
+
+O `.env` é ignorado pelo Git e não deve ser versionado; o `.env.example` contém apenas placeholders.
+
+Variáveis obrigatórias no `.env` da raiz:
+
+- `GRUMER_SECRET_KEY`: chave em hexadecimal com 64 caracteres (32 bytes), usada para descriptografar os payloads Grummer. Gere uma chave nova com `openssl rand -hex 32`. O serviço `webhook` não inicia sem ela e o `docker compose` falha com uma mensagem explícita caso ela não esteja definida.
+- `MYSQL_ROOT_PASSWORD`: senha do usuário `root` do MySQL.
+- `RABBITMQ_DEFAULT_PASS`: senha do usuário do RabbitMQ.
+- `RABBITMQ_DEFAULT_USER`: usuário do RabbitMQ (opcional; o padrão é `guest`).
+
+Para rodar as aplicações fora do Docker, use o `.env.example` de cada app como base e crie o `.env` local correspondente (por exemplo, `apps/webhook/.env`).
+
+> ⚠️ **Rotação de chave:** a chave Grummer que já foi versionada neste repositório deve ser considerada **comprometida**. Ela foi removida dos arquivos versionados e deve ser revogada/rotacionada no gateway Grummer e em todos os ambientes. Nunca reutilize a chave antiga em produção. Se o repositório já foi exposto publicamente, avalie com o time a limpeza do histórico Git; a rotação no gateway é obrigatória de qualquer forma.
+
 ## ⚙️ Como rodar o projeto
 
 ### 1. Subir toda a infraestrutura
@@ -105,8 +127,8 @@ make unit-tests
 * RabbitMQ disponível na porta `5672`
 * Management UI: `http://localhost:15672`
 
-  * user: `guest`
-  * password: `guest`
+  * user: `guest` (ou o valor de `RABBITMQ_DEFAULT_USER`)
+  * password: definida em `RABBITMQ_DEFAULT_PASS` no `.env` da raiz
 
 
 ## 🔧 Mock de integração externa

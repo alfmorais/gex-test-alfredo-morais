@@ -24,17 +24,19 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_started
+    env_file:
+      - .env
     environment:
-      DATABASE_HOST: host.docker.internal
+      DATABASE_HOST: mysql
       DATABASE_USER: root
-      DATABASE_PASSWORD: root
+      DATABASE_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD no .env}
       DATABASE_NAME: gex
       DATABASE_PORT: 3306
 
-      RABBITMQ_HOST: host.docker.internal
+      RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
-      RABBITMQ_USER: guest
-      RABBITMQ_PASSWORD: guest
+      RABBITMQ_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?defina RABBITMQ_DEFAULT_PASS no .env}
 
       WEBHOOK_URL: http://host.docker.internal:12000/webhook
 
@@ -53,17 +55,19 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_started
+    env_file:
+      - .env
     environment:
-      DATABASE_HOST: host.docker.internal
+      DATABASE_HOST: mysql
       DATABASE_USER: root
-      DATABASE_PASSWORD: root
+      DATABASE_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD no .env}
       DATABASE_NAME: gex
       DATABASE_PORT: 3306
 
-      RABBITMQ_HOST: host.docker.internal
+      RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
-      RABBITMQ_USER: guest
-      RABBITMQ_PASSWORD: guest
+      RABBITMQ_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?defina RABBITMQ_DEFAULT_PASS no .env}
 
     networks:
       - gex-network
@@ -80,18 +84,20 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_started
+    env_file:
+      - .env
     environment:
-      DATABASE_HOST: host.docker.internal
+      DATABASE_HOST: mysql
       DATABASE_USER: root
-      DATABASE_PASSWORD: root
+      DATABASE_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD no .env}
       DATABASE_NAME: gex
       DATABASE_PORT: 3306
 
-      GRUMER_SECRET_KEY: bd8fe643a6e1b725db136104efebe450243ed7ef6c6a755ab9b2315fb648f153
-      RABBITMQ_HOST: host.docker.internal
+      GRUMER_SECRET_KEY: ${GRUMER_SECRET_KEY:?defina GRUMER_SECRET_KEY no .env}
+      RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
-      RABBITMQ_USER: guest
-      RABBITMQ_PASSWORD: guest
+      RABBITMQ_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?defina RABBITMQ_DEFAULT_PASS no .env}
 
     networks:
       - gex-network
@@ -99,7 +105,7 @@ services:
   mysql:
     image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD no .env}
       MYSQL_DATABASE: gex
     ports:
       - "3306:3306"
@@ -107,7 +113,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./sql:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -116,6 +122,9 @@ services:
 
   rabbitmq:
     image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?defina RABBITMQ_DEFAULT_PASS no .env}
     ports:
       - "5672:5672"
       - "15672:15672"
