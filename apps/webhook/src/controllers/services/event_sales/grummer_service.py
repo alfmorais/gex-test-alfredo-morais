@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from src.controllers.services.event_sales.base_service import (
     EventSalesBaseService,
 )
-from src.settings import settings
+from src.settings import get_settings
 from src.views.schemas.sales_event import EncryptedSalesEvent
 from src.views.schemas.sales_event_context import SalesEventContext
 
@@ -34,7 +34,7 @@ class GrummerEventSalesService(EventSalesBaseService):
         try:
             iv = b64decode(validated_body.body.iv)
             ciphertext = b64decode(validated_body.body.ciphertext)
-            key = bytes.fromhex(settings.GRUMER_SECRET_KEY)
+            key = bytes.fromhex(get_settings().GRUMER_SECRET_KEY)
 
             cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
 

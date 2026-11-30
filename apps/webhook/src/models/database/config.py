@@ -8,10 +8,11 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from src.settings import settings
+from src.settings import get_settings
 
 
 def get_database_url() -> str:
+    settings = get_settings()
     return (
         f"mysql+asyncmy://"
         f"{settings.DATABASE_USER}:"
@@ -23,6 +24,7 @@ def get_database_url() -> str:
 
 
 def create_engine() -> AsyncEngine:
+    settings = get_settings()
     database_url = get_database_url()
     engine = create_async_engine(
         url=database_url,
