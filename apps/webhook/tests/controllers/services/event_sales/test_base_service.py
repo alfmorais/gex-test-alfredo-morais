@@ -124,7 +124,7 @@ class TestEventSalesBaseService:
         service,
         repository,
     ):
-        repository.save.return_value = True
+        repository.save.return_value = 42
 
         context = SalesEventContext(
             correlation_id="corr-id",
@@ -137,7 +137,8 @@ class TestEventSalesBaseService:
 
         result = await service.save_event(context)
 
-        assert result is True
+        assert result == 42
+        assert context.raw_payload_id == 42
 
         repository.save.assert_awaited_once()
 
@@ -232,4 +233,11 @@ class TestEventSalesBaseService:
             result = await service.validate_event(context)
 
         assert result.schema_valid is False
-        assert len(result.validation_errors) == 1
+        assert result.validation_errors == [
+            {
+                "loc": ["body", "product"],
+                "type": "missing",
+                "msg": "Field required",
+            }
+        ]
+        assert "input" not in result.validation_errors[0]

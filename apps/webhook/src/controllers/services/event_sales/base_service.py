@@ -5,6 +5,9 @@ from pydantic import ValidationError
 from src.controllers.interfaces.event_sales_interface import (
     EventSalesInterface,
 )
+from src.controllers.services.event_sales.error_sanitizer import (
+    sanitize_validation_error,
+)
 from src.models.entities.raw_payload import RawPayload
 from src.models.queue.publisher_event import RabbitPublisher
 from src.models.repositories.raw_payload_repository import (
@@ -39,7 +42,7 @@ class EventSalesBaseService(EventSalesInterface):
         context.duplicate = False
         return context
 
-    async def save_event(self, context: SalesEventContext) -> bool:
+    async def save_event(self, context: SalesEventContext) -> int | None:
         idempotency_key = (
             context.validated_body.body.idempotency_key
             if context.validated_body
@@ -73,7 +76,9 @@ class EventSalesBaseService(EventSalesInterface):
             decrypted_body=decrypted_body,
             raw_payload=json.dumps(context.original_body),
         )
-        return await self._repository.save(raw_payload_object)
+        raw_payload_id = await self._repository.save(raw_payload_object)
+        context.raw_payload_id = raw_payload_id
+        return raw_payload_id
 
     async def publish_event(self, queue_name: str, payload: dict) -> bool:
         await self._publisher.publish(queue_name=queue_name, payload=payload)
@@ -93,6 +98,6 @@ class EventSalesBaseService(EventSalesInterface):
             context.validated_body = validated_body
             context.schema_valid = True
         except ValidationError as error:
-            context.validation_errors.append(error.errors())
+            context.validation_errors.extend(sanitize_validation_error(error))
             context.schema_valid = False
         return context

@@ -20,3 +20,5 @@ class SalesEventContext:
     duplicate: bool = False
 
     validation_errors: list[Any] = field(default_factory=list)
+
+    raw_payload_id: int | None = None

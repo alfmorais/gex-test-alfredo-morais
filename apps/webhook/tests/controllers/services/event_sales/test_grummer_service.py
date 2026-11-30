@@ -74,7 +74,14 @@ class TestGrummerEventSalesService:
             result = await service.decrypt_event(context)
 
         assert result.decrypt_failed is True
-        assert len(result.validation_errors) == 1
+        assert result.validation_errors == [
+            {
+                "loc": ["body", "iv"],
+                "type": "missing",
+                "msg": "Field required",
+            }
+        ]
+        assert "input" not in result.validation_errors[0]
 
     @pytest.mark.asyncio
     async def test_decrypt_event_success(
@@ -159,4 +166,7 @@ class TestGrummerEventSalesService:
             result = await service.decrypt_event(context)
 
         assert result.decrypt_failed is True
-        assert "invalid key" in result.validation_errors[0]
+        assert result.validation_errors == [
+            {"type": "Exception", "reason": "decrypt_failed"}
+        ]
+        assert "invalid key" not in str(result.validation_errors)

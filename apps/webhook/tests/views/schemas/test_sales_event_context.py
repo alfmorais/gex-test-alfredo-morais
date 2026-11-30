@@ -55,6 +55,7 @@ class TestSalesEventContext:
         assert context.decrypt_failed is False
         assert context.duplicate is False
         assert context.validation_errors == []
+        assert context.raw_payload_id is None
 
     @pytest.mark.asyncio
     async def test_sales_event_context_with_all_fields(
@@ -101,6 +102,7 @@ class TestSalesEventContext:
         assert context.decrypt_failed is False
         assert context.duplicate is False
         assert context.validation_errors == []
+        assert context.raw_payload_id is None
 
     @pytest.mark.asyncio
     async def test_sales_event_context_validation_errors_mutability(self):

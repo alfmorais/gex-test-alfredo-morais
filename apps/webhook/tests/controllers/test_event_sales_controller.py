@@ -1,3 +1,4 @@
+import json
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -8,6 +9,10 @@ from starlette.responses import Response
 from src.controllers.event_sales_controller import (
     EventSalesController,
 )
+from src.controllers.services.event_sales.lous_service import (
+    LousEventSalesService,
+)
+from src.views.enum.queues import Queues
 from src.views.schemas.sales_event_context import (
     SalesEventContext,
 )
@@ -47,8 +52,12 @@ class TestEventSalesController:
         context,
     ):
         context.decrypt_failed = True
+        context.validation_errors = [
+            {"type": "InvalidTag", "reason": "decrypt_failed"}
+        ]
 
         service.decrypt_event.return_value = context
+        service.save_event.return_value = 7
 
         response = await controller.execute(context)
 
@@ -57,6 +66,14 @@ class TestEventSalesController:
 
         service.save_event.assert_awaited_once()
         service.publish_event.assert_awaited_once()
+
+        publish_kwargs = service.publish_event.await_args.kwargs
+
+        assert publish_kwargs["queue_name"] == Queues.DECRYPT_FAILED.value
+        assert publish_kwargs["payload"]["raw_payload_id"] == 7
+        assert publish_kwargs["payload"]["errors"] == [
+            {"type": "InvalidTag", "reason": "decrypt_failed"}
+        ]
 
     @pytest.mark.asyncio
     async def test_execute_schema_validation_failed(
@@ -79,6 +96,65 @@ class TestEventSalesController:
 
         service.save_event.assert_awaited_once()
         service.publish_event.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_execute_schema_validation_failed_dlq_has_no_pii(
+        self,
+    ):
+        repository = AsyncMock()
+        repository.save.return_value = 42
+
+        publisher = AsyncMock()
+        service = LousEventSalesService(
+            repository=repository,
+            publisher=publisher,
+        )
+        controller = EventSalesController(service)
+        context = SalesEventContext(
+            correlation_id="corr-id",
+            gateway="lous",
+            headers={"content-type": "application/json"},
+            original_body={
+                "body": {
+                    "transaction_id": "ORD-2026-010140",
+                    "transaction_time": "2026-01-01T00:00:00Z",
+                    "customer": {
+                        "email": "sarah.rodriguez3629@aol.com",
+                        "first_name": "Sarah",
+                        "last_name": "Rodriguez",
+                        "phone": "+13205400259",
+                        "country": "US",
+                    },
+                    "product": {
+                        "id": "PROD-001",
+                        "name": "Product",
+                        "niche": "x",
+                        "quantity": 1,
+                    },
+                    "payment": {
+                        "status": "approved",
+                        "amount_usd": 1,
+                        "method": "pix",
+                    },
+                }
+            },
+        )
+
+        response = await controller.execute(context)
+
+        assert response.status_code == status.HTTP_200_OK
+
+        publish_kwargs = publisher.publish.await_args.kwargs
+        payload = publish_kwargs["payload"]
+        dumped = json.dumps(payload)
+
+        assert publish_kwargs["queue_name"] == Queues.SCHEMA_FAILED.value
+        assert "@" not in dumped
+        assert "+1" not in dumped
+        assert payload["errors"][0]["loc"] == ["body", "event"]
+        assert payload["errors"][0]["type"] == "missing"
+        assert set(payload["errors"][0]) == {"loc", "type", "msg"}
+        assert payload["raw_payload_id"] == 42
 
     @pytest.mark.asyncio
     async def test_execute_duplicate_event(

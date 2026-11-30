@@ -8,6 +8,9 @@ from pydantic import ValidationError
 from src.controllers.services.event_sales.base_service import (
     EventSalesBaseService,
 )
+from src.controllers.services.event_sales.error_sanitizer import (
+    sanitize_validation_error,
+)
 from src.settings import get_settings
 from src.views.schemas.sales_event import EncryptedSalesEvent
 from src.views.schemas.sales_event_context import SalesEventContext
@@ -28,7 +31,7 @@ class GrummerEventSalesService(EventSalesBaseService):
             validated_body = EncryptedSalesEvent.model_validate(body)
         except ValidationError as error:
             context.decrypt_failed = True
-            context.validation_errors.append(error.errors())
+            context.validation_errors.extend(sanitize_validation_error(error))
             return context
 
         try:
@@ -45,5 +48,8 @@ class GrummerEventSalesService(EventSalesBaseService):
             context.decrypted_body = json.loads(plaintext.decode("utf-8"))
         except Exception as error:
             context.decrypt_failed = True
-            context.validation_errors.append(str(error))
+            context.validation_errors.append({
+                "type": type(error).__name__,
+                "reason": "decrypt_failed",
+            })
         return context

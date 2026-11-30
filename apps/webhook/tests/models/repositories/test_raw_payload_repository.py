@@ -15,6 +15,7 @@ class TestRawPayloadRepository:
         session = MagicMock()
 
         session.commit = AsyncMock()
+        session.flush = AsyncMock()
         session.rollback = AsyncMock()
         session.execute = AsyncMock()
 
@@ -31,12 +32,14 @@ class TestRawPayloadRepository:
         session,
     ):
         raw_payload = MagicMock(spec=RawPayload)
+        raw_payload.id = 42
 
         result = await repository.save(raw_payload)
 
-        assert result is True
+        assert result == 42
 
         session.add.assert_called_once_with(raw_payload)
+        session.flush.assert_awaited_once()
         session.commit.assert_awaited_once()
         session.rollback.assert_not_called()
 
@@ -56,9 +59,10 @@ class TestRawPayloadRepository:
 
         result = await repository.save(raw_payload)
 
-        assert result is False
+        assert result is None
 
         session.add.assert_called_once_with(raw_payload)
+        session.flush.assert_awaited_once()
         session.commit.assert_awaited_once()
         session.rollback.assert_awaited_once()
 
