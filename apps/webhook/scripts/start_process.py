@@ -5,21 +5,27 @@ from pathlib import Path
 import httpx
 
 BASE_URL = "http://localhost:9000/webhook"
+PAYLOADS = (
+    Path(__file__).resolve().parent.parent
+    / "tests"
+    / "mock"
+    / "webhook_payloads.json"
+)
 
 
-async def send_payload(client: httpx.AsyncClient, payload: dict) -> None:
-    gateway = payload["gateway"]
-    url = f"{BASE_URL}/{gateway}"
-
-    response = await client.post(url, json=payload)
+async def send_payload(client: httpx.AsyncClient, envelope: dict) -> None:
+    gateway = envelope["gateway"]
+    response = await client.post(
+        f"{BASE_URL}/{gateway}",
+        json=envelope["body"],
+        headers=envelope.get("headers", {}),
+    )
 
     print(f"[{gateway}] status={response.status_code} body={response.text}")
 
 
 async def main() -> None:
-    path = Path("tests/mock/webhook_payloads.json")
-
-    with path.open("r", encoding="utf-8") as file:
+    with PAYLOADS.open("r", encoding="utf-8") as file:
         payloads = json.load(file)
 
     async with httpx.AsyncClient(timeout=10.0) as client:

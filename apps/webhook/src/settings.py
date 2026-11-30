@@ -1,6 +1,11 @@
 from functools import lru_cache
 
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+SECRET_KEY_BYTES = 32
+SECRET_KEY_HEX_LENGTH = SECRET_KEY_BYTES * 2
+HEX_CHARS = frozenset("0123456789abcdefABCDEF")
 
 
 class Settings(BaseSettings):
@@ -22,12 +27,30 @@ class Settings(BaseSettings):
     RABBITMQ_USER: str
     RABBITMQ_PASSWORD: str
 
-    GRUMER_SECRET_KEY: str
+    # The repository historically uses GRUMER_ (one "m"); accept the
+    # GRUMMER_ spelling used by the specification as well.
+    GRUMER_SECRET_KEY: str = Field(
+        validation_alias=AliasChoices(
+            "GRUMMER_SECRET_KEY",
+            "GRUMER_SECRET_KEY",
+        )
+    )
 
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore",
     )
+
+    @field_validator("GRUMER_SECRET_KEY")
+    @classmethod
+    def validate_secret_key(cls, value: str) -> str:
+        if len(value) != SECRET_KEY_HEX_LENGTH or any(
+            char not in HEX_CHARS for char in value
+        ):
+            raise ValueError(
+                "GRUMER_SECRET_KEY must be 64 hex chars (32 bytes)"
+            )
+        return value.lower()
 
 
 @lru_cache(maxsize=1)

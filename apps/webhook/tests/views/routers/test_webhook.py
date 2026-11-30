@@ -39,14 +39,22 @@ class TestWebhookRouter:
 
         get_session_mock.return_value = context_manager
 
+        captured_context = {}
+
+        async def execute(context):
+            captured_context.update(context.__dict__)
+            return Response(status_code=status.HTTP_200_OK)
+
         controller_instance = AsyncMock()
-        controller_instance.execute.return_value = Response(
-            status_code=status.HTTP_200_OK
-        )
+        controller_instance.execute.side_effect = execute
 
         controller_mock.return_value = controller_instance
 
         transport = ASGITransport(app=app)
+        encrypted_body = {
+            "iv": "AAAAAAAAAAAAAAAAAAAAAA==",
+            "ciphertext": "AAAAAAAAAAAAAAAAAAAAAA==",
+        }
 
         async with AsyncClient(
             transport=transport,
@@ -54,10 +62,13 @@ class TestWebhookRouter:
         ) as client:
             response = await client.post(
                 "/webhook/grummer",
-                json={"body": {}},
+                json=encrypted_body,
+                headers={"X-GR-Encrypted": "true"},
             )
 
         assert response.status_code == status.HTTP_200_OK
+        assert captured_context["original_body"] == encrypted_body
+        assert captured_context["headers"]["x-gr-encrypted"] == "true"
 
         controller_instance.execute.assert_awaited_once()
 
@@ -78,14 +89,22 @@ class TestWebhookRouter:
 
         get_session_mock.return_value = context_manager
 
+        captured_context = {}
+
+        async def execute(context):
+            captured_context.update(context.__dict__)
+            return Response(status_code=status.HTTP_200_OK)
+
         controller_instance = AsyncMock()
-        controller_instance.execute.return_value = Response(
-            status_code=status.HTTP_200_OK
-        )
+        controller_instance.execute.side_effect = execute
 
         controller_mock.return_value = controller_instance
 
         transport = ASGITransport(app=app)
+        event_body = {
+            "transaction_id": "tx-123",
+            "event": "order.approved",
+        }
 
         async with AsyncClient(
             transport=transport,
@@ -93,10 +112,11 @@ class TestWebhookRouter:
         ) as client:
             response = await client.post(
                 "/webhook/lous",
-                json={"body": {}},
+                json=event_body,
             )
 
         assert response.status_code == status.HTTP_200_OK
+        assert captured_context["original_body"] == event_body
 
         controller_instance.execute.assert_awaited_once()
 

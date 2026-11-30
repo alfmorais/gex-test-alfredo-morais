@@ -6,9 +6,6 @@ from src.views.schemas.sales_event import (
     BaseSalesEvent,
     Body,
     Customer,
-    EncryptedSalesEvent,
-    EncryptedSalesEventBody,
-    EncryptedSalesEventHeaders,
     Payment,
     Product,
     SalesEvent,
@@ -46,20 +43,6 @@ def valid_sales_event_payload():
     }
 
 
-@pytest.fixture
-def valid_encrypted_sales_event_payload():
-    return {
-        "headers": {
-            "content-type": "application/json",
-            "X-GR-Encrypted": True,
-        },
-        "body": {
-            "iv": "some_initialization_vector",
-            "ciphertext": "encrypted_data_string",
-        },
-    }
-
-
 class TestSalesEventSchemas:
     @pytest.mark.asyncio
     async def test_base_sales_event(self):
@@ -78,44 +61,6 @@ class TestSalesEventSchemas:
 
         with pytest.raises(ValidationError):
             BaseHeaders()
-
-    @pytest.mark.asyncio
-    async def test_encrypted_sales_event_headers(self):
-        headers = EncryptedSalesEventHeaders(
-            **{"content-type": "application/json"},
-        )
-
-        assert headers.content_type == "application/json"
-        assert headers.x_gr_encrypted is False
-
-        headers_encrypted = EncryptedSalesEventHeaders(**{
-            "content-type": "application/json",
-            "X-GR-Encrypted": True,
-        })
-        assert headers_encrypted.x_gr_encrypted is True
-
-    @pytest.mark.asyncio
-    async def test_encrypted_sales_event_body(self):
-        body = EncryptedSalesEventBody(iv="abc", ciphertext="xyz")
-
-        assert body.iv == "abc"
-        assert body.ciphertext == "xyz"
-
-        with pytest.raises(ValidationError):
-            EncryptedSalesEventBody(iv="abc")
-
-    @pytest.mark.asyncio
-    async def test_encrypted_sales_event(
-        self,
-        valid_encrypted_sales_event_payload,
-    ):
-        event = EncryptedSalesEvent(
-            **valid_encrypted_sales_event_payload,
-        )
-
-        assert event.headers.content_type == "application/json"
-        assert event.headers.x_gr_encrypted is True
-        assert event.body.iv == "some_initialization_vector"
 
     @pytest.mark.asyncio
     async def test_customer_normalization(self):
