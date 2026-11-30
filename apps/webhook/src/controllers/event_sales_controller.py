@@ -40,7 +40,7 @@ class EventSalesController:
             f"[CorrelationID: {context.correlation_id}] - "
             f"Event passed decryption, validation, and idempotency checks"
         )
-        await self._service.save_event(context)
+        context.raw_payload_id = await self._service.save_event(context)
 
         logger.info(
             f"[CorrelationID: {context.correlation_id}] - "
@@ -56,11 +56,12 @@ class EventSalesController:
             f"[CorrelationID: {context.correlation_id}] - Decryption failed"
         )
 
-        await self._service.save_event(context)
+        context.raw_payload_id = await self._service.save_event(context)
 
         payload = {
             "errors": context.validation_errors,
             "correlation_id": context.correlation_id,
+            "raw_payload_id": context.raw_payload_id,
         }
 
         await self._service.publish_event(
@@ -79,11 +80,12 @@ class EventSalesController:
             f"Schema validation failed"
         )
 
-        await self._service.save_event(context)
+        context.raw_payload_id = await self._service.save_event(context)
 
         payload = {
             "errors": context.validation_errors,
             "correlation_id": context.correlation_id,
+            "raw_payload_id": context.raw_payload_id,
         }
 
         await self._service.publish_event(

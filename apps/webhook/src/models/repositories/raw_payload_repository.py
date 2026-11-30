@@ -9,15 +9,17 @@ class RawPayloadRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def save(self, raw_payload: RawPayload) -> bool:
+    async def save(self, raw_payload: RawPayload) -> int | None:
         try:
             self.session.add(raw_payload)
+            await self.session.flush()
+            raw_payload_id = raw_payload.id
             await self.session.commit()
-            return True
+            return raw_payload_id
 
         except IntegrityError:
             await self.session.rollback()
-            return False
+            return None
 
     async def exists(self, idempotency_key: str) -> bool:
         statement = (
