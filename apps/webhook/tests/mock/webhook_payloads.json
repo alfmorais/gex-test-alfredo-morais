@@ -9,7 +9,7 @@
       "transaction_time": "2026-05-01T22:24:00.275205+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "elizabeth.walker1214@gmail.com",
+        "email": "elizabeth.walker1214@example.com",
         "first_name": "Elizabeth",
         "last_name": "Walker",
         "phone": "+16248333008",
@@ -38,7 +38,7 @@
       "transaction_time": "2026-05-03T08:20:59.422887+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "jeffrey.wilson6926@outlook.com",
+        "email": "jeffrey.wilson6926@example.com",
         "first_name": "Jeffrey",
         "last_name": "Wilson",
         "phone": "+13049143858",
@@ -78,7 +78,7 @@
       "transaction_time": "2026-05-05T00:24:07.154041+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "jason.clark5980@icloud.com",
+        "email": "jason.clark5980@example.com",
         "first_name": "Jason",
         "last_name": "Clark",
         "phone": "+18356908439",
@@ -140,7 +140,7 @@
       "transaction_time": "2026-04-28T16:54:18.576604+00:00",
       "event": "order.refunded",
       "customer": {
-        "email": "james.taylor8404@aol.com",
+        "email": "james.taylor8404@example.com",
         "first_name": "James",
         "last_name": "Taylor",
         "phone": "+12585258671",
@@ -213,7 +213,7 @@
       "transaction_time": "2026-05-03T04:01:20.123810+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "william.roberts2944@gmail.com",
+        "email": "william.roberts2944@example.com",
         "first_name": "William",
         "last_name": "Roberts",
         "phone": "+14110226173",
@@ -242,7 +242,7 @@
       "transaction_time": "2026-05-05T06:03:30.921929+00:00",
       "event": "order.declined",
       "customer": {
-        "email": "sarah.perez8058@icloud.com",
+        "email": "sarah.perez8058@example.com",
         "first_name": "Sarah",
         "last_name": "Perez",
         "phone": "+13963038601",
@@ -282,7 +282,7 @@
       "transaction_time": "2026-05-04T05:15:05.070746+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "jacob.davis4861@gmail.com",
+        "email": "jacob.davis4861@example.com",
         "first_name": "Jacob",
         "last_name": "Davis",
         "phone": "+18580449714",
@@ -362,7 +362,7 @@
       "transaction_time": "2026-04-29T18:50:53.291278+05:00",
       "event": "order.approved",
       "customer": {
-        "email": "robert.hill7319@outlook.com",
+        "email": "robert.hill7319@example.com",
         "first_name": "Robert",
         "last_name": "Hill",
         "phone": "+16304850358",
@@ -423,7 +423,7 @@
       "transaction_time": "2026-05-05T00:30:37.871050+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "margaret.thompson496@outlook.com",
+        "email": "margaret.thompson496@example.com",
         "first_name": "Margaret",
         "last_name": "Thompson",
         "phone": "+18289880314",
@@ -583,7 +583,7 @@
       "transaction_time": "2026-04-29T14:11:11.342447+00:00",
       "event": "order.pending",
       "customer": {
-        "email": "nicholas.smith9584@outlook.com",
+        "email": "nicholas.smith9584@example.com",
         "first_name": "Nicholas",
         "last_name": "Smith",
         "phone": "+12427234555",
@@ -689,7 +689,7 @@
       "transaction_time": "2026-04-29T07:11:19.129167+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "nicholas.king430@gmail.com",
+        "email": "nicholas.king430@example.com",
         "first_name": "Nicholas",
         "last_name": "King",
         "phone": "+18494412278",
@@ -718,7 +718,7 @@
       "transaction_time": "2026-05-03T08:13:08.412767+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "margaret.lopez8158@gmail.com",
+        "email": "margaret.lopez8158@example.com",
         "first_name": "Margaret",
         "last_name": "Lopez",
         "phone": "+17720991128",
@@ -747,7 +747,7 @@
       "transaction_time": "2026-05-03T13:42:37.415192+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "thomas.nelson8190@icloud.com",
+        "email": "thomas.nelson8190@example.com",
         "first_name": "Thomas",
         "last_name": "Nelson",
         "phone": "+19569295680",
@@ -798,7 +798,7 @@
       "transaction_time": "2026-05-01T22:26:08.298257+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "nicholas.davis1169@aol.com",
+        "email": "nicholas.davis1169@example.com",
         "first_name": "Nicholas",
         "last_name": "Davis",
         "phone": "+19532348522",
@@ -827,7 +827,7 @@
       "transaction_time": "2026-05-04T11:43:51.363357+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "michelle.thompson8948@aol.com",
+        "email": "michelle.thompson8948@example.com",
         "first_name": "Michelle",
         "last_name": "Thompson",
         "phone": "+16406910397",
@@ -911,7 +911,7 @@
       "transaction_time": "2026-04-29T10:21:46.062053+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "amanda.moore4205@yahoo.com",
+        "email": "amanda.moore4205@example.com",
         "first_name": "Amanda",
         "last_name": "Moore",
         "phone": "+17008259869",
@@ -951,7 +951,7 @@
       "transaction_time": "2026-05-01T16:56:52.590609+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "susan.jackson4825@yahoo.com",
+        "email": "susan.jackson4825@example.com",
         "first_name": "Susan",
         "last_name": "Jackson",
         "phone": "+18949723035",
@@ -980,7 +980,7 @@
       "transaction_time": "2026-04-29T08:44:47.923961+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "helen.lee2877@gmail.com",
+        "email": "helen.lee2877@example.com",
         "first_name": "Helen",
         "last_name": "Lee",
         "phone": "12345",
@@ -1060,7 +1060,7 @@
       "transaction_time": "2026-05-01T09:20:16.037958+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "emily.lewis4797@icloud.com",
+        "email": "emily.lewis4797@example.com",
         "first_name": "Emily",
         "last_name": "Lewis",
         "phone": "+1 (237) 459-4862 ext. 5",
@@ -1089,7 +1089,7 @@
       "transaction_time": "2026-04-30T23:26:31.382916-05:00",
       "event": "order.approved",
       "customer": {
-        "email": "barbara.allen7198@aol.com",
+        "email": "barbara.allen7198@example.com",
         "first_name": "Barbara",
         "last_name": "Allen",
         "phone": "+18964533157",
@@ -1129,7 +1129,7 @@
       "transaction_time": "2026-05-03T19:00:32.846272+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "john.lee2377@aol.com",
+        "email": "john.lee2377@example.com",
         "first_name": "John",
         "last_name": "Lee",
         "phone": "+19824152472",
@@ -1179,7 +1179,7 @@
       "transaction_id": "ORD-2026-010140",
       "transaction_time": "2026-05-03T00:11:09.416068+00:00",
       "customer": {
-        "email": "sarah.rodriguez3629@aol.com",
+        "email": "sarah.rodriguez3629@example.com",
         "first_name": "Sarah",
         "last_name": "Rodriguez",
         "phone": "+13205400259",
@@ -1208,7 +1208,7 @@
       "transaction_time": "2026-04-28T21:36:51.602502+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "linda.scott8757@yahoo.com",
+        "email": "linda.scott8757@example.com",
         "first_name": "Linda",
         "last_name": "Scott",
         "phone": "+12435054687",
@@ -1237,7 +1237,7 @@
       "transaction_time": "2026-05-04T11:47:35.588194+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "edward.scott3393@yahoo.com",
+        "email": "edward.scott3393@example.com",
         "first_name": "Edward",
         "last_name": "Scott",
         "phone": "+15205221434",
@@ -1288,7 +1288,7 @@
       "transaction_time": "2026-05-04T05:15:05.070746+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "jacob.davis4861@gmail.com",
+        "email": "jacob.davis4861@example.com",
         "first_name": "Jacob",
         "last_name": "Davis",
         "phone": "+18580449714",
@@ -1317,7 +1317,7 @@
       "transaction_time": "2026-05-04T02:34:15.219557+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "karen.miller3277@aol.com",
+        "email": "karen.miller3277@example.com",
         "first_name": "Karen",
         "last_name": "Miller",
         "phone": "+18679855476",
@@ -1375,7 +1375,7 @@
       "transaction_time": "2026-05-05T03:36:33.874827+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "emily.roberts6698@aol.com",
+        "email": "emily.roberts6698@example.com",
         "first_name": "Emily",
         "last_name": "Roberts",
         "phone": "+18471916911",
@@ -1455,7 +1455,7 @@
       "transaction_time": "2026-05-03T21:25:49.541997+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "emily.jones9948@gmail.com",
+        "email": "emily.jones9948@example.com",
         "first_name": "Emily",
         "last_name": "Jones",
         "phone": "+16603264931",
@@ -1484,7 +1484,7 @@
       "transaction_time": "",
       "event": "order.approved",
       "customer": {
-        "email": "nicholas.gonzalez8967@outlook.com",
+        "email": "nicholas.gonzalez8967@example.com",
         "first_name": "Nicholas",
         "last_name": "Gonzalez",
         "phone": "+13478678098",
@@ -1596,7 +1596,7 @@
       "transaction_time": "2026-05-05T08:00:48.379137+00:00",
       "event": "order.declined",
       "customer": {
-        "email": "matthew.williams832@outlook.com",
+        "email": "matthew.williams832@example.com",
         "first_name": "Matthew",
         "last_name": "Williams",
         "phone": "+18199117984",
@@ -1647,7 +1647,7 @@
       "transaction_time": "2026-05-01T21:22:52.674909+00:00",
       "event": "order.refunded",
       "customer": {
-        "email": "susan.johnson2573@yahoo.com",
+        "email": "susan.johnson2573@example.com",
         "first_name": "Susan",
         "last_name": "Johnson",
         "phone": "+15949771271",
@@ -1716,7 +1716,7 @@
       "transaction_time": "2026-05-04T18:02:51.100506+00:00",
       "event": "order.refunded",
       "customer": {
-        "email": "karen.wilson9921@gmail.com",
+        "email": "karen.wilson9921@example.com",
         "first_name": "Karen",
         "last_name": "Wilson",
         "phone": "+14113649665",
@@ -1756,7 +1756,7 @@
       "transaction_time": "2026-05-04T14:50:30.372953+00:00",
       "event": "order.declined",
       "customer": {
-        "email": "sharon.thompson2063@gmail.com",
+        "email": "sharon.thompson2063@example.com",
         "first_name": "Sharon",
         "last_name": "Thompson",
         "phone": "+16018743982",
@@ -1814,7 +1814,7 @@
       "transaction_time": "2026-05-04T02:03:14.430906+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "kevin.clark3942@outlook.com",
+        "email": "kevin.clark3942@example.com",
         "first_name": "Kevin",
         "last_name": "Clark",
         "phone": "+14148057459",
@@ -1843,7 +1843,7 @@
       "transaction_time": "2026-05-03T14:09:53.334030+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "brian.martin4648@icloud.com",
+        "email": "brian.martin4648@example.com",
         "first_name": "Brian",
         "last_name": "Martin",
         "phone": "+13398129980",
@@ -1872,7 +1872,7 @@
       "transaction_time": "2026-05-03T06:49:05.629483+00:00",
       "event": "order.refunded",
       "customer": {
-        "email": "jane.clark8906@gmail.com",
+        "email": "jane.clark8906@example.com",
         "first_name": "Jane",
         "last_name": "Clark",
         "phone": "+13178944438",
@@ -1981,7 +1981,7 @@
       "transaction_time": "2026-05-02T06:27:42.127042+00:00",
       "event": "order.refunded",
       "customer": {
-        "email": "karen.moore4239@outlook.com",
+        "email": "karen.moore4239@example.com",
         "first_name": "Karen",
         "last_name": "Moore",
         "phone": "+18966403093",
@@ -2010,7 +2010,7 @@
       "transaction_time": "2026-04-30T04:41:21.892369+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "margaret.lewis301@outlook.com",
+        "email": "margaret.lewis301@example.com",
         "first_name": "Margaret",
         "last_name": "Lewis",
         "phone": "+15898194316",
@@ -2039,7 +2039,7 @@
       "transaction_time": "2026-05-05T01:55:00.096516+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "donald.robinson1715@icloud.com",
+        "email": "donald.robinson1715@example.com",
         "first_name": "Donald",
         "last_name": "Robinson",
         "phone": "+13919344953",
@@ -2079,7 +2079,7 @@
       "transaction_time": "2026-05-03T17:44:00.087845+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "kevin.campbell7411@aol.com",
+        "email": "kevin.campbell7411@example.com",
         "first_name": "Kevin",
         "last_name": "Campbell",
         "phone": "+16260821813",
@@ -2108,7 +2108,7 @@
       "transaction_time": "2026-04-28T09:41:15.866079+00:00",
       "event": "order.pending",
       "customer": {
-        "email": "james.anderson5054@gmail.com",
+        "email": "james.anderson5054@example.com",
         "first_name": "James",
         "last_name": "Anderson",
         "phone": "+17274160900",
@@ -2137,7 +2137,7 @@
       "transaction_time": "2026-05-03T19:00:32.846272+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "john.lee2377@aol.com",
+        "email": "john.lee2377@example.com",
         "first_name": "John",
         "last_name": "Lee",
         "phone": "+19824152472",
@@ -2166,7 +2166,7 @@
       "transaction_time": "2026-04-30T08:25:09.944688+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "amanda.thompson4607@yahoo.com",
+        "email": "amanda.thompson4607@example.com",
         "first_name": "",
         "last_name": "Thompson",
         "phone": "+13667354871",
@@ -2268,7 +2268,7 @@
       "transaction_time": "2026-05-02T22:30:13.756891+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "michelle.roberts1534@yahoo.com",
+        "email": "michelle.roberts1534@example.com",
         "first_name": "Michelle",
         "last_name": "Roberts",
         "phone": "+18876295662",
@@ -2297,7 +2297,7 @@
       "transaction_time": "2026-04-29T03:06:27.354715+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "jeffrey.nelson6830@outlook.com",
+        "email": "jeffrey.nelson6830@example.com",
         "first_name": "",
         "last_name": "Nelson",
         "phone": "+12388806184",
@@ -2326,7 +2326,7 @@
       "transaction_time": "2026-05-01T22:03:44.195645+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "  LAURA.MITCHELL5566@ICLOUD.COM  ",
+        "email": "  LAURA.MITCHELL5566@example.com  ",
         "first_name": "Laura",
         "last_name": "Mitchell",
         "phone": "+13829203853",
@@ -2355,7 +2355,7 @@
       "transaction_time": "2026-05-02T01:00:54.866563+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "  NANCY.LEWIS4806@ICLOUD.COM  ",
+        "email": "  NANCY.LEWIS4806@example.com  ",
         "first_name": "Nancy",
         "last_name": "Lewis",
         "phone": "+15214615621",
@@ -2428,7 +2428,7 @@
       "transaction_time": "2026-05-02T07:24:54.054289+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "elizabeth.jones1469@gmail.com",
+        "email": "elizabeth.jones1469@example.com",
         "first_name": "Elizabeth",
         "last_name": "Jones",
         "phone": "+15213648266",
@@ -2457,7 +2457,7 @@
       "transaction_time": "2026-05-03T14:18:04.841494+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "donna.king6752@gmail.com",
+        "email": "donna.king6752@example.com",
         "first_name": "Donna",
         "last_name": "King",
         "phone": "+18674856178",
@@ -2486,7 +2486,7 @@
       "transaction_time": "2026-05-04T17:06:29.188374+00:00",
       "event": "order.declined",
       "customer": {
-        "email": "mary.wright9780@yahoo.com",
+        "email": "mary.wright9780@example.com",
         "first_name": "Mary",
         "last_name": "Wright",
         "phone": "+17761862652",
@@ -2537,7 +2537,7 @@
       "transaction_time": "2026-13-45 99:99:99",
       "event": "order.approved",
       "customer": {
-        "email": "steven.wilson4135@icloud.com",
+        "email": "steven.wilson4135@example.com",
         "first_name": "Steven",
         "last_name": "Wilson",
         "phone": "+12249269123",
@@ -2588,7 +2588,7 @@
       "transaction_time": "2026-05-01T17:17:22.599069+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "lisa.johnson3895@aol.com",
+        "email": "lisa.johnson3895@example.com",
         "first_name": "Lisa",
         "last_name": "Johnson",
         "phone": "+18741678575",
@@ -2616,7 +2616,7 @@
       "transaction_time": "2026-05-04T12:20:09.637276+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "david.nelson1222@gmail.com",
+        "email": "david.nelson1222@example.com",
         "first_name": "David",
         "last_name": "Nelson",
         "phone": "+13041912609",
@@ -2674,7 +2674,7 @@
       "transaction_time": "2026-05-05T05:15:11.484978+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "anthony.jackson4339@outlook.com",
+        "email": "anthony.jackson4339@example.com",
         "first_name": "Anthony",
         "last_name": "Jackson",
         "phone": "+15971970691",
@@ -2809,7 +2809,7 @@
       "transaction_time": "2026-05-02T10:09:08.744141+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "nancy.nelson6040@yahoo.com",
+        "email": "nancy.nelson6040@example.com",
         "first_name": "Nancy",
         "last_name": "Nelson",
         "phone": "+13431313956",
@@ -2849,7 +2849,7 @@
       "transaction_time": "2026-04-29T17:25:41.331139-03:00",
       "event": "order.approved",
       "customer": {
-        "email": "matthew.johnson8153@aol.com",
+        "email": "matthew.johnson8153@example.com",
         "first_name": "Matthew",
         "last_name": "Johnson",
         "phone": "+14026734712",
@@ -2889,7 +2889,7 @@
       "transaction_time": "2026-04-30T20:57:16.531684+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "michelle.clark1949@yahoo.com",
+        "email": "michelle.clark1949@example.com",
         "first_name": "Michelle",
         "last_name": "Clark",
         "phone": "+14401681294",
@@ -2929,7 +2929,7 @@
       "transaction_time": "2026-05-04T23:12:33.966969+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "emily.scott8793@gmail.com",
+        "email": "emily.scott8793@example.com",
         "first_name": "Emily",
         "last_name": "Scott",
         "phone": "+13012417084",
@@ -2991,7 +2991,7 @@
       "transaction_time": "2026-04-28T18:29:55.806546+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "christopher.mitchell5113@aol.com",
+        "email": "christopher.mitchell5113@example.com",
         "first_name": "Christopher",
         "last_name": "Mitchell",
         "phone": "+12433750424",
@@ -3031,7 +3031,7 @@
       "transaction_time": "2026-05-02T15:34:15.939274+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "christopher.wilson7457@icloud.com",
+        "email": "christopher.wilson7457@example.com",
         "first_name": "Christopher",
         "last_name": "Wilson",
         "phone": "+12291810583",
@@ -3210,7 +3210,7 @@
       "transaction_time": "2026-04-28T22:35:27.523225+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "amanda.lee2034@outlook.com",
+        "email": "amanda.lee2034@example.com",
         "first_name": "Amanda",
         "last_name": "Lee",
         "phone": "+17796032733",
@@ -3272,7 +3272,7 @@
       "transaction_time": "2026-05-05T13:43:22.582793+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "jane.miller7498@outlook.com",
+        "email": "jane.miller7498@example.com",
         "first_name": "Jane",
         "last_name": "Miller",
         "phone": "+12357184262",
@@ -3312,7 +3312,7 @@
       "transaction_time": "2026-05-03T06:15:08.904139+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "jane.walker2563@outlook.com",
+        "email": "jane.walker2563@example.com",
         "first_name": "Jane",
         "last_name": "Walker",
         "phone": "+13764564400",
@@ -3363,7 +3363,7 @@
       "transaction_time": "2026-05-02T15:50:52.216917+00:00",
       "event": "order.declined",
       "customer": {
-        "email": "mary.lewis6869@yahoo.com",
+        "email": "mary.lewis6869@example.com",
         "first_name": "Mary",
         "last_name": "Lewis",
         "phone": "+18482734249",
@@ -3414,7 +3414,7 @@
       "transaction_time": "2026-04-29T03:00:42.248459+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "elizabeth.wilson8361@outlook.com",
+        "email": "elizabeth.wilson8361@example.com",
         "first_name": "Elizabeth",
         "last_name": "Wilson",
         "phone": "+18775910104",
@@ -3465,7 +3465,7 @@
       "transaction_time": "2026-05-03T21:41:12.947540+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "amanda.moore2609@aol.com",
+        "email": "amanda.moore2609@example.com",
         "first_name": "Amanda",
         "last_name": "Moore",
         "phone": "+19119002714",
@@ -3516,7 +3516,7 @@
       "transaction_time": "2026-05-01T22:40:09.393064+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "daniel.hill8707@yahoo.com",
+        "email": "daniel.hill8707@example.com",
         "first_name": "Daniel",
         "last_name": "Hill",
         "phone": "+13253879416",
@@ -3567,7 +3567,7 @@
       "transaction_time": "2026-05-03T18:21:58.101812+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "ruth.gonzalez9256@icloud.com",
+        "email": "ruth.gonzalez9256@example.com",
         "first_name": "Ruth",
         "last_name": "Gonzalez",
         "phone": "+16887056709",
@@ -3596,7 +3596,7 @@
       "transaction_time": "2026-05-02T22:30:13.756891+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "michelle.roberts1534@yahoo.com",
+        "email": "michelle.roberts1534@example.com",
         "first_name": "Michelle",
         "last_name": "Roberts",
         "phone": "+18876295662",
@@ -3636,7 +3636,7 @@
       "transaction_time": "2026-04-30T18:02:25.011159+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "JAMES.CARTER2323@OUTLOOK.COM",
+        "email": "JAMES.CARTER2323@example.com",
         "first_name": "James",
         "last_name": "Carter",
         "phone": "+18622221911",
@@ -3687,7 +3687,7 @@
       "transaction_time": "2026-04-29T05:43:23.379532+01:00",
       "event": "order.approved",
       "customer": {
-        "email": "michael.wilson5029@yahoo.com",
+        "email": "michael.wilson5029@example.com",
         "first_name": "Michael",
         "last_name": "Wilson",
         "phone": "+12982816717",
@@ -3738,7 +3738,7 @@
       "transaction_time": "2026-05-04T13:29:15.815388+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "ryan.brown6863@outlook.com",
+        "email": "ryan.brown6863@example.com",
         "first_name": "Ryan",
         "last_name": "Brown",
         "phone": "+16160211245",
@@ -3777,7 +3777,7 @@
       "transaction_time": "2026-05-04T01:44:03.248190+00:00",
       "event": "order.approved",
       "customer": {
-        "email": "daniel.nelson9333@yahoo.com",
+        "email": "daniel.nelson9333@example.com",
         "first_name": "Daniel",
         "last_name": "Nelson",
         "phone": "+13063237525",

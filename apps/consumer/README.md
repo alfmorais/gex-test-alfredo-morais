@@ -137,6 +137,8 @@ make all
 
 ## 📄 Observações
 
+Não commitar exports de DLQ. Use `scripts/replay_dlq.py --dry-run` (task 0038) para inspeção local.
+
 * Projeto utiliza UV para gerenciamento de dependências
 * Arquitetura desacoplada e orientada a eventos
 * Processamento assíncrono via RabbitMQ
