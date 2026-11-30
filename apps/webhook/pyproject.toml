@@ -48,6 +48,12 @@ exclude = ["migrations", "mutants", "tests", ".vscode", ".poetry", ".ruff_cache"
 warn_unused_ignores = true
 plugins = ["pydantic.mypy"]
 
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = ["integration: requer MySQL e RabbitMQ reais (docker compose)"]
+addopts = "-m 'not integration'"
+
 [tool.coverage.run]
 omit = [
     "src/main.py",

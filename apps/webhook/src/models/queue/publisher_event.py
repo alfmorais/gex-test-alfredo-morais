@@ -8,11 +8,12 @@ from aio_pika import (
 )
 from aio_pika.abc import AbstractChannel, AbstractRobustConnection
 
-from src.settings import settings
+from src.settings import get_settings
 
 
 class RabbitPublisher:
     def __init__(self) -> None:
+        settings = get_settings()
         self.url: str = (
             f"amqp://{settings.RABBITMQ_USER}:"
             f"{settings.RABBITMQ_PASSWORD}@"
