@@ -12,13 +12,13 @@ def sample_sales_event_data():
         "body": {
             "transaction_id": "TXN-123",
             "transaction_time": "2023-01-01T12:00:00Z",
-            "event": "ORDER_CREATED",
+            "event": "order.approved",
             "customer": {
                 "first_name": "Jane",
                 "last_name": "Doe",
                 "email": "jane.doe@example.com",
                 "phone": "1234567890",
-                "country": "USA",
+                "country": "US",
             },
             "product": {
                 "id": "P1",
@@ -27,7 +27,7 @@ def sample_sales_event_data():
                 "quantity": 1,
             },
             "payment": {
-                "status": "paid",
+                "status": "approved",
                 "amount_usd": 100.00,
                 "method": "card",
             },
