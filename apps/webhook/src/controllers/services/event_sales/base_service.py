@@ -1,6 +1,3 @@
-import json
-from typing import Any
-
 from pydantic import ValidationError
 
 from src.controllers.interfaces.event_sales_interface import (
@@ -50,11 +47,6 @@ class EventSalesBaseService(EventSalesInterface):
             else None
         )
 
-        decrypted_body = (
-            json.dumps(context.decrypted_body)
-            if context.decrypted_body
-            else {}
-        )
         event = (
             context.validated_body.body.event
             if context.validated_body
@@ -66,11 +58,11 @@ class EventSalesBaseService(EventSalesInterface):
             else None
         )
 
-        persisted_body: Any
-        if context.parse_error:
-            persisted_body = {"_unparsed_text": context.raw_text}
-        else:
-            persisted_body = json.dumps(context.original_body)
+        persisted_body = (
+            {"_unparsed_text": context.raw_text}
+            if context.parse_error
+            else context.original_body
+        )
 
         raw_payload_object = RawPayload(
             transaction_id=transaction_id,
@@ -78,9 +70,9 @@ class EventSalesBaseService(EventSalesInterface):
             idempotency_key=idempotency_key,
             correlation_id=context.correlation_id,
             gateway=context.gateway,
-            headers=json.dumps(context.headers),
+            headers=context.headers,
             body=persisted_body,
-            decrypted_body=decrypted_body,
+            decrypted_body=context.decrypted_body,
             raw_payload=persisted_body,
         )
         raw_payload_id = await self._repository.save(raw_payload_object)

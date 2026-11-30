@@ -249,8 +249,9 @@ class TestEventSalesController:
 
         repository.save.assert_awaited_once()
         saved_payload = repository.save.await_args.args[0]
-        assert json.loads(saved_payload.body) == original_body
-        assert saved_payload.decrypted_body == {}
+        assert saved_payload.body == original_body
+        assert saved_payload.headers == {"content-type": "application/json"}
+        assert saved_payload.decrypted_body is None
 
         publish_kwargs = publisher.publish.await_args.kwargs
         assert publish_kwargs["queue_name"] == Queues.DECRYPT_FAILED.value
