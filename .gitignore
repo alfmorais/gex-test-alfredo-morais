@@ -351,4 +351,9 @@ poetry.toml
 # LSP config files
 pyrightconfig.json
 
+# Artefatos de depuração de DLQ (contêm PII)
+**/dlq-dump*.json
+**/*.dlq.json
+/apps/*/.json
+
 # End of https://www.toptal.com/developers/gitignore/api/python,flask,django
