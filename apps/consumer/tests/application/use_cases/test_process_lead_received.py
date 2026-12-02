@@ -88,6 +88,7 @@ class TestProcessLeadReceivedUseCase:
         self.lead_repository.insert_lead.return_value = (
             EXPECTED_LEAD_ID,
             EXPECTED_ORDER_ID,
+            True,
         )
 
         await self.use_case.execute(self.message)
@@ -106,14 +107,18 @@ class TestProcessLeadReceivedUseCase:
         self.lead_repository.insert_lead.return_value = (
             EXPECTED_LEAD_ID,
             EXPECTED_ORDER_ID,
+            True,
         )
 
-        lead_id, order_id = await self.use_case.call_store_procedure(
-            self.message
-        )
+        (
+            lead_id,
+            order_id,
+            is_new_event,
+        ) = await self.use_case.call_store_procedure(self.message)
 
         assert lead_id == EXPECTED_LEAD_ID
         assert order_id == EXPECTED_ORDER_ID
+        assert is_new_event is True
 
         self.lead_repository.insert_lead.assert_awaited_once()
 
@@ -136,6 +141,7 @@ class TestProcessLeadReceivedUseCase:
         self.lead_repository.insert_lead.return_value = (
             EXPECTED_LEAD_ID,
             EXPECTED_ORDER_ID,
+            True,
         )
 
         with patch(

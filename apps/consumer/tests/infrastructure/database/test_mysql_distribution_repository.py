@@ -72,7 +72,6 @@ class TestMySQLDistributionRepository:
         )
 
         self.session.flush.assert_awaited_once()
-        self.session.commit.assert_awaited_once()
         self.session.rollback.assert_not_awaited()
 
     @pytest.mark.asyncio
@@ -97,7 +96,7 @@ class TestMySQLDistributionRepository:
 
         assert created_channels == missing_channels
         self.session.flush.assert_awaited_once()
-        self.session.commit.assert_awaited_once()
+        self.session.commit.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_should_return_empty_when_all_channels_exist(self) -> None:
@@ -112,7 +111,7 @@ class TestMySQLDistributionRepository:
         assert result == []
         self.session.add.assert_not_called()
         self.session.flush.assert_awaited_once()
-        self.session.commit.assert_awaited_once()
+        self.session.commit.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_should_rollback_and_return_empty_on_duplicate(

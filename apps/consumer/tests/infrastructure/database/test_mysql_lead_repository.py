@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from src.application.errors import PermanentLeadError
 from src.application.messages.lead_received_message import (
     LeadBody,
     LeadCustomer,
@@ -15,6 +16,8 @@ from src.application.messages.lead_received_message import (
 from src.infrastructure.database.mysql_lead_repository import (
     MySQLLeadRepository,
 )
+
+EXPECTED_LAG_SECONDS = 30
 
 
 class TestMySQLLeadRepository:
@@ -77,12 +80,17 @@ class TestMySQLLeadRepository:
     def _mock_result(
         self,
         row: SimpleNamespace | None = None,
+        is_new_event: bool = True,
     ) -> MagicMock:
         result_proxy = MagicMock()
-        result_proxy.fetchone.return_value = row or SimpleNamespace(
-            lead_id=1,
-            order_id=10,
-        )
+        result_proxy.fetchall.return_value = [
+            row
+            or SimpleNamespace(
+                lead_id=1,
+                order_id=10,
+                is_new_event=is_new_event,
+            )
+        ]
         self.session.execute.return_value = result_proxy
         return result_proxy
 
@@ -90,16 +98,32 @@ class TestMySQLLeadRepository:
     async def test_should_insert_lead_and_return_ids(
         self,
     ) -> None:
-        self._mock_result()
+        result_proxy = self._mock_result()
 
         result = await self.repository.insert_lead(
             message=self.message,
             lag_seconds=15,
         )
 
-        assert result == (1, 10)
+        assert result == (1, 10, True)
 
         self.session.execute.assert_awaited_once()
+        result_proxy.fetchall.assert_called_once_with()
+        result_proxy.close.assert_called_once_with()
+        result_proxy.fetchone.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_should_return_false_when_event_is_duplicate(
+        self,
+    ) -> None:
+        self._mock_result(is_new_event=False)
+
+        result = await self.repository.insert_lead(
+            message=self.message,
+            lag_seconds=15,
+        )
+
+        assert result == (1, 10, False)
 
     @pytest.mark.asyncio
     async def test_should_send_expected_parameters_to_stored_procedure(
@@ -124,7 +148,7 @@ class TestMySQLLeadRepository:
         assert params["amount"] == Decimal("99.90")
         assert params["event"] == "order.approved"
         assert params["correlation_id"] == "corr-123"
-        assert params["lag_seconds"] == 30
+        assert params["lag_seconds"] == EXPECTED_LAG_SECONDS
 
         assert params["transaction_time"] == datetime(
             2026,
@@ -205,15 +229,15 @@ class TestMySQLLeadRepository:
         self.session.execute.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_should_raise_exception_when_sp_returns_none(
+    async def test_should_raise_exception_when_sp_returns_no_rows(
         self,
     ) -> None:
         result_proxy = MagicMock()
-        result_proxy.fetchone.return_value = None
+        result_proxy.fetchall.return_value = []
         self.session.execute.return_value = result_proxy
 
         with pytest.raises(
-            RuntimeError,
+            PermanentLeadError,
             match=("Stored procedure sp_insert_lead did not return a result"),
         ):
             await self.repository.insert_lead(
@@ -222,6 +246,8 @@ class TestMySQLLeadRepository:
             )
 
         self.session.execute.assert_awaited_once()
+        result_proxy.fetchall.assert_called_once_with()
+        result_proxy.close.assert_called_once_with()
 
     @pytest.mark.asyncio
     async def test_should_propagate_execute_exception(

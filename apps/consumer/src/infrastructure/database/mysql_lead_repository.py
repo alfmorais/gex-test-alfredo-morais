@@ -1,6 +1,7 @@
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.application.errors import PermanentLeadError
 from src.application.messages.lead_received_message import LeadReceivedMessage
 from src.domain.utils.time import to_utc_naive
 
@@ -13,9 +14,9 @@ class MySQLLeadRepository:
         self,
         message: LeadReceivedMessage,
         lag_seconds: int,
-    ) -> tuple[int, int]:
+    ) -> tuple[int, int, bool]:
         customer = message.body.customer
-        customer_name = f"{customer.first_name} {customer.last_name}"
+        customer_name = f"{customer.first_name} {customer.last_name}".strip()
 
         product = message.body.product
         payment = message.body.payment
@@ -59,12 +60,17 @@ class MySQLLeadRepository:
             },
         )
 
-        row = result.fetchone()
+        # A procedure abre e fecha a própria transação e devolve um result
+        # set seguido do pacote OK final. Consumir e fechar o cursor antes de
+        # qualquer outra instrução evita deixar resultados pendentes na
+        # conexão (Commands out of sync).
+        rows = result.fetchall()
+        result.close()
 
-        if row is None:
-            raise RuntimeError(
+        if not rows:
+            raise PermanentLeadError(
                 "Stored procedure sp_insert_lead did not return a result"
             )
 
-        response = (row.lead_id, row.order_id)
-        return response
+        row = rows[0]
+        return int(row.lead_id), int(row.order_id), bool(row.is_new_event)

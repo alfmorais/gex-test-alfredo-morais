@@ -31,7 +31,7 @@ class ProcessLeadReceivedUseCase:
     async def execute(self, message: LeadReceivedMessage) -> None:
         logger.info(f"[CorrelationID: {message.correlation_id}] Start Lead")
 
-        lead_id, order_id = await self.call_store_procedure(message)
+        lead_id, order_id, _ = await self.call_store_procedure(message)
 
         await self.create_distribution(message, order_id)
 
@@ -39,13 +39,17 @@ class ProcessLeadReceivedUseCase:
 
     async def call_store_procedure(
         self, message: LeadReceivedMessage
-    ) -> tuple[int, int]:
+    ) -> tuple[int, int, bool]:
         logger.info(f"[CorrelationID: {message.correlation_id}] Calling SP")
 
         lag = utc_now() - message.body.transaction_time
         lag_in_seconds = int(lag.total_seconds())
 
-        lead_id, order_id = await self.lead_repository.insert_lead(
+        (
+            lead_id,
+            order_id,
+            is_new_event,
+        ) = await self.lead_repository.insert_lead(
             message=message,
             lag_seconds=lag_in_seconds,
         )
@@ -54,7 +58,7 @@ class ProcessLeadReceivedUseCase:
             f"[CorrelationID: {message.correlation_id}] "
             f"Returning lead ID: {lead_id} and order ID: {order_id}"
         )
-        return lead_id, order_id
+        return lead_id, order_id, is_new_event
 
     async def create_distribution(
         self,

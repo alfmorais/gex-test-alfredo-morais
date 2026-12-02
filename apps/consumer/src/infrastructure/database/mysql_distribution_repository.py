@@ -41,7 +41,6 @@ class MySQLDistributionRepository:
 
         try:
             await self._session.flush()
-            await self._session.commit()
         except IntegrityError:
             # Outra instância criou as linhas entre o SELECT e o INSERT.
             await self._session.rollback()

@@ -8,9 +8,9 @@ class LeadRepository(Protocol):
         self,
         message: LeadReceivedMessage,
         lag_seconds: int,
-    ) -> tuple[int, int]:
+    ) -> tuple[int, int, bool]:
         """
         Retorna:
-            lead_id, order_id
+            lead_id, order_id, is_new_event
         """
         ...

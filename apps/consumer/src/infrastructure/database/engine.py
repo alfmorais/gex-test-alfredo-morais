@@ -37,16 +37,22 @@ def create_engine() -> AsyncEngine:
     return engine
 
 
+def make_session_factory(
+    engine: AsyncEngine,
+) -> async_sessionmaker[AsyncSession]:
+    return async_sessionmaker(
+        bind=engine,
+        class_=AsyncSession,
+        expire_on_commit=False,
+    )
+
+
 @asynccontextmanager
 async def get_session(
     engine: AsyncEngine,
 ) -> AsyncGenerator[AsyncSession, None]:
 
-    session_factory: async_sessionmaker[AsyncSession] = async_sessionmaker(
-        bind=engine,
-        class_=AsyncSession,
-        expire_on_commit=False,
-    )
+    session_factory = make_session_factory(engine)
 
     async with session_factory() as session:
         yield session
