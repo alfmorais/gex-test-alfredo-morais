@@ -17,6 +17,7 @@ class Lead(SQLModel, table=True):
         index=True,
     )
     phone: str | None = None
+    phone_valid: bool | None = Field(default=None)
 
     created_at: datetime = Field(default_factory=datetime.now)
     updated_at: datetime = Field(default_factory=datetime.now)

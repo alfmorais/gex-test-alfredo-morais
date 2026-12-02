@@ -1,5 +1,3 @@
-from datetime import UTC, datetime
-
 from src.application.messages.lead_received_message import (
     LeadReceivedMessage,
 )
@@ -13,6 +11,7 @@ from src.domain.repositories.distribution_repository import (
     DistributionRepository,
 )
 from src.domain.repositories.lead_repository import LeadRepository
+from src.domain.utils.time import utc_now
 from src.infrastructure.log.logger import app_logger as logger
 
 
@@ -41,7 +40,7 @@ class ProcessLeadReceivedUseCase:
     ) -> tuple[int, int]:
         logger.info(f"[CorrelationID: {message.correlation_id}] Calling SP")
 
-        lag = datetime.now(UTC) - message.body.transaction_time
+        lag = utc_now() - message.body.transaction_time
         lag_in_seconds = int(lag.total_seconds())
 
         lead_id, order_id = await self.lead_repository.insert_lead(
@@ -97,7 +96,8 @@ class ProcessLeadReceivedUseCase:
                 "order_id": order_id,
                 "lead_id": lead_id,
                 "channel": channel.value,
-                "phone": message.body.customer.phone,
+                "phone": message.body.customer.normalized_phone,
+                "phone_valid": message.body.customer.phone_valid,
                 "correlation_id": message.correlation_id,
             }
             await self.publisher.publish(routing_key, payload)

@@ -1,3 +1,4 @@
+from copy import deepcopy
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -24,7 +25,7 @@ class TestLeadReceivedWorker:
             "correlation_id": "corr-123",
             "body": {
                 "transaction_id": "tx-123",
-                "transaction_time": "2026-06-10T12:30:00",
+                "transaction_time": "2026-06-10T12:30:00+00:00",
                 "event": "order.approved",
                 "idempotency_key": "idem-123",
                 "customer": {
@@ -170,7 +171,7 @@ class TestLeadReceivedWorkerWithInvalidPayload:
             "correlation_id": "corr-123",
             "body": {
                 "transaction_id": "tx-1",
-                "transaction_time": "2026-06-11T10:00:00",
+                "transaction_time": "2026-06-11T10:00:00+00:00",
                 "event": "order.approved",
                 "idempotency_key": "key-1",
                 "customer": {
@@ -221,6 +222,20 @@ class TestLeadReceivedWorkerWithInvalidPayload:
         args = self.publisher.publish.await_args.args
         assert args[0] == QueueName.LEAD_DEAD_CONSUMER_FAILED.value
         assert "invalid message format" in args[1]["error"]
+
+    @pytest.mark.asyncio
+    async def test_should_send_naive_transaction_time_to_dlq(self) -> None:
+        payload = deepcopy(self.valid_payload)
+        payload["body"]["transaction_time"] = "2026-06-11T10:00:00"
+
+        await self.worker.handle(payload)
+
+        self.use_case.execute.assert_not_awaited()
+        self.publisher.publish.assert_awaited_once()
+
+        args = self.publisher.publish.await_args.args
+        assert args[0] == QueueName.LEAD_DEAD_CONSUMER_FAILED.value
+        assert "timezone" in args[1]["error"]
 
     @pytest.mark.asyncio
     async def test_should_retry_and_send_to_dlq_after_failures(self) -> None:
