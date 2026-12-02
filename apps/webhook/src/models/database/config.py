@@ -1,6 +1,8 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from typing import Any
 
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -36,6 +38,16 @@ def create_engine() -> AsyncEngine:
         pool_recycle=settings.DATABASE_POOL_RECYCLE,
         pool_timeout=settings.DATABASE_POOL_TIMEOUT,
     )
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _set_utc(
+        dbapi_connection: Any,
+        _connection_record: Any,
+    ) -> None:
+        cursor = dbapi_connection.cursor()
+        cursor.execute("SET time_zone = '+00:00'")
+        cursor.close()
+
     return engine
 
 
