@@ -154,8 +154,8 @@ class _StaticLeadRepository:
         self,
         message: LeadReceivedMessage,
         lag_seconds: int,
-    ) -> tuple[int, int]:
-        return self._lead_id, self._order_id
+    ) -> tuple[int, int, bool]:
+        return self._lead_id, self._order_id, True
 
 
 class _RecordingPublisher:
@@ -260,7 +260,13 @@ async def test_failure_after_distribution_does_not_duplicate_rows(
     with pytest.raises(RuntimeError, match="publish failed"):
         await use_case.execute(message)
 
+    retry_use_case = ProcessLeadReceivedUseCase(
+        lead_repository=_StaticLeadRepository(lead_id, order_id),
+        distribution_repository=MySQLDistributionRepository(session),
+        publisher=_RecordingPublisher(fail_on_call=1),
+    )
+
     with pytest.raises(RuntimeError, match="publish failed"):
-        await use_case.execute(message)
+        await retry_use_case.execute(message)
 
     assert await _count_distributions(session, order_id) == len(CHANNELS)

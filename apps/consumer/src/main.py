@@ -1,15 +1,9 @@
 import asyncio
 
 import src.domain.entities  # noqa: F401
-from src.application.use_cases.process_lead_received import (
-    ProcessLeadReceivedUseCase,
-)
-from src.infrastructure.database.engine import create_engine, get_session
-from src.infrastructure.database.mysql_distribution_repository import (
-    MySQLDistributionRepository,
-)
-from src.infrastructure.database.mysql_lead_repository import (
-    MySQLLeadRepository,
+from src.infrastructure.database.engine import (
+    create_engine,
+    make_session_factory,
 )
 from src.infrastructure.messaging.rabbitmq_consumer import (
     RabbitMQConsumer,
@@ -24,27 +18,21 @@ from src.workers.consumer_worker import (
 
 async def main() -> None:
     engine = create_engine()
+    session_factory = make_session_factory(engine)
 
-    async with get_session(engine) as session:
-        consumer = RabbitMQConsumer()
-        publisher = RabbitMQPublisher()
+    consumer = RabbitMQConsumer()
+    publisher = RabbitMQPublisher()
 
-        lead_repository = MySQLLeadRepository(session)
-        distribution_repository = MySQLDistributionRepository(session)
+    worker = LeadReceivedWorker(
+        consumer=consumer,
+        publisher=publisher,
+        session_factory=session_factory,
+    )
 
-        use_case = ProcessLeadReceivedUseCase(
-            lead_repository=lead_repository,
-            distribution_repository=distribution_repository,
-            publisher=publisher,
-        )
-
-        worker = LeadReceivedWorker(
-            consumer=consumer,
-            publisher=publisher,
-            use_case=use_case,
-        )
-
+    try:
         await worker.start()
+    finally:
+        await engine.dispose()
 
 
 if __name__ == "__main__":

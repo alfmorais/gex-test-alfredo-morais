@@ -1,22 +1,45 @@
 from copy import deepcopy
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
 from src.domain.enum.queue_name import QueueName
 from src.workers.consumer_worker import LeadReceivedWorker
 
+MAX_ATTEMPTS = 3
 
-class TestLeadReceivedWorker:
+
+class _SessionContext:
+    def __init__(self, session: AsyncMock) -> None:
+        self._session = session
+
+    async def __aenter__(self) -> AsyncMock:
+        return self._session
+
+    async def __aexit__(self, *args: object) -> bool:
+        return False
+
+
+class _WorkerTestBase:
     def setup_method(self) -> None:
         self.consumer = AsyncMock()
-        self.use_case = AsyncMock()
         self.publisher = AsyncMock()
+        self.session = AsyncMock()
+        self.session_factory = MagicMock(
+            side_effect=lambda: _SessionContext(self.session)
+        )
+        self.use_case = AsyncMock()
+
+        self._use_case_patcher = patch(
+            "src.workers.consumer_worker.ProcessLeadReceivedUseCase",
+            return_value=self.use_case,
+        )
+        self._use_case_patcher.start()
 
         self.worker = LeadReceivedWorker(
             consumer=self.consumer,
-            use_case=self.use_case,
             publisher=self.publisher,
+            session_factory=self.session_factory,
         )
 
         self.payload = {
@@ -52,6 +75,11 @@ class TestLeadReceivedWorker:
             },
         }
 
+    def teardown_method(self) -> None:
+        self._use_case_patcher.stop()
+
+
+class TestLeadReceivedWorker(_WorkerTestBase):
     @pytest.mark.asyncio
     async def test_should_start_consumer(
         self,
@@ -77,6 +105,8 @@ class TestLeadReceivedWorker:
             await self.worker.handle(self.payload)
 
         self.use_case.execute.assert_awaited_once()
+        self.session.commit.assert_awaited_once()
+        self.session.rollback.assert_not_awaited()
         self.publisher.publish.assert_not_awaited()
 
     @pytest.mark.asyncio
@@ -97,11 +127,14 @@ class TestLeadReceivedWorker:
         ):
             await self.worker.handle(self.payload)
 
-        assert self.use_case.execute.await_count == 3
+        assert self.use_case.execute.await_count == MAX_ATTEMPTS
+        assert self.session_factory.call_count == MAX_ATTEMPTS
 
         sleep_mock.assert_any_await(1)
         sleep_mock.assert_any_await(4)
 
+        self.session.rollback.assert_awaited()
+        self.session.commit.assert_awaited_once()
         self.publisher.publish.assert_not_awaited()
 
     @pytest.mark.asyncio
@@ -120,10 +153,12 @@ class TestLeadReceivedWorker:
         ):
             await self.worker.handle(self.payload)
 
-        assert self.use_case.execute.await_count == 3
+        assert self.use_case.execute.await_count == MAX_ATTEMPTS
 
-        assert sleep_mock.await_count == 3
+        assert sleep_mock.await_count == MAX_ATTEMPTS
 
+        self.session.rollback.assert_awaited()
+        self.session.commit.assert_not_awaited()
         self.publisher.publish.assert_awaited_once_with(
             QueueName.LEAD_DEAD_CONSUMER_FAILED.value,
             {
@@ -153,50 +188,11 @@ class TestLeadReceivedWorker:
         assert delays == [1, 4, 16]
 
 
-class TestLeadReceivedWorkerWithInvalidPayload:
+class TestLeadReceivedWorkerWithInvalidPayload(_WorkerTestBase):
     def setup_method(self) -> None:
-        self.consumer = AsyncMock()
-        self.use_case = AsyncMock()
-        self.publisher = AsyncMock()
+        super().setup_method()
 
-        self.worker = LeadReceivedWorker(
-            consumer=self.consumer,
-            use_case=self.use_case,
-            publisher=self.publisher,
-        )
-
-        self.valid_payload = {
-            "gateway": "test",
-            "headers": {},
-            "correlation_id": "corr-123",
-            "body": {
-                "transaction_id": "tx-1",
-                "transaction_time": "2026-06-11T10:00:00+00:00",
-                "event": "order.approved",
-                "idempotency_key": "key-1",
-                "customer": {
-                    "first_name": "A",
-                    "last_name": "B",
-                    "email": "a@b.com",
-                    "phone": None,
-                    "country": None,
-                    "phone_valid": None,
-                    "normalized_phone": None,
-                    "email_valid": None,
-                },
-                "product": {
-                    "id": "1",
-                    "name": "prod",
-                    "niche": None,
-                    "quantity": 1,
-                },
-                "payment": {
-                    "status": "approved",
-                    "amount_usd": 10.0,
-                    "method": "card",
-                },
-            },
-        }
+        self.valid_payload = deepcopy(self.payload)
 
     @pytest.mark.asyncio
     async def test_should_send_to_dlq_when_payload_is_invalid(self) -> None:
@@ -217,6 +213,8 @@ class TestLeadReceivedWorkerWithInvalidPayload:
 
         await self.worker.handle(payload)
 
+        self.use_case.execute.assert_not_awaited()
+        self.session_factory.assert_not_called()
         self.publisher.publish.assert_awaited_once()
 
         args = self.publisher.publish.await_args.args
@@ -231,6 +229,7 @@ class TestLeadReceivedWorkerWithInvalidPayload:
         await self.worker.handle(payload)
 
         self.use_case.execute.assert_not_awaited()
+        self.session_factory.assert_not_called()
         self.publisher.publish.assert_awaited_once()
 
         args = self.publisher.publish.await_args.args
@@ -243,17 +242,13 @@ class TestLeadReceivedWorkerWithInvalidPayload:
 
         sleep_mock = AsyncMock()
 
-        import src.workers.consumer_worker as module
-
-        original_sleep = module.asyncio.sleep
-        module.asyncio.sleep = sleep_mock
-
-        try:
+        with patch(
+            "src.workers.consumer_worker.asyncio.sleep",
+            sleep_mock,
+        ):
             await self.worker.handle(self.valid_payload)
-        finally:
-            module.asyncio.sleep = original_sleep
 
-        assert self.use_case.execute.await_count == 3
+        assert self.use_case.execute.await_count == MAX_ATTEMPTS
 
         sleep_mock.assert_any_await(1)
         sleep_mock.assert_any_await(4)
