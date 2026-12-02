@@ -20,6 +20,9 @@ from src.domain.entities.distribution_status import (
 from src.domain.enum.distribution_channel import CHANNEL_QUEUES
 
 EXPECTED_LAG_SECONDS = 1800
+EXPECTED_LEAD_ID = 1
+EXPECTED_ORDER_ID = 10
+EXPECTED_EXECUTIONS = 2
 
 
 class TestProcessLeadReceivedUseCase:
@@ -32,6 +35,11 @@ class TestProcessLeadReceivedUseCase:
             lead_repository=self.lead_repository,
             distribution_repository=self.distribution_repository,
             publisher=self.publisher,
+        )
+
+        self.all_channels = [channel.value for channel in CHANNEL_QUEUES]
+        self.distribution_repository.create_missing.return_value = (
+            self.all_channels
         )
 
         self.message = self._build_message()
@@ -77,25 +85,35 @@ class TestProcessLeadReceivedUseCase:
 
     @pytest.mark.asyncio
     async def test_should_execute_flow(self) -> None:
-        self.lead_repository.insert_lead.return_value = (1, 10)
+        self.lead_repository.insert_lead.return_value = (
+            EXPECTED_LEAD_ID,
+            EXPECTED_ORDER_ID,
+        )
 
         await self.use_case.execute(self.message)
 
         self.lead_repository.insert_lead.assert_awaited_once()
-        self.distribution_repository.bulk_create.assert_awaited_once()
+        self.distribution_repository.create_missing.assert_awaited_once_with(
+            order_id=EXPECTED_ORDER_ID,
+            channels=self.all_channels,
+            status=DistributionStatus.PENDING.value,
+        )
 
         assert self.publisher.publish.await_count == len(CHANNEL_QUEUES)
 
     @pytest.mark.asyncio
     async def test_should_call_store_procedure(self) -> None:
-        self.lead_repository.insert_lead.return_value = (1, 10)
+        self.lead_repository.insert_lead.return_value = (
+            EXPECTED_LEAD_ID,
+            EXPECTED_ORDER_ID,
+        )
 
         lead_id, order_id = await self.use_case.call_store_procedure(
             self.message
         )
 
-        assert lead_id == 1
-        assert order_id == 10
+        assert lead_id == EXPECTED_LEAD_ID
+        assert order_id == EXPECTED_ORDER_ID
 
         self.lead_repository.insert_lead.assert_awaited_once()
 
@@ -115,7 +133,10 @@ class TestProcessLeadReceivedUseCase:
             transaction_time=datetime(2026, 5, 5, 0, 30, tzinfo=UTC)
         )
 
-        self.lead_repository.insert_lead.return_value = (1, 10)
+        self.lead_repository.insert_lead.return_value = (
+            EXPECTED_LEAD_ID,
+            EXPECTED_ORDER_ID,
+        )
 
         with patch(
             "src.application.use_cases.process_lead_received.utc_now",
@@ -135,29 +156,48 @@ class TestProcessLeadReceivedUseCase:
 
     @pytest.mark.asyncio
     async def test_should_create_distribution(self) -> None:
-        await self.use_case.create_distribution(
+        created = await self.use_case.create_distribution(
             message=self.message,
-            order_id=10,
+            order_id=EXPECTED_ORDER_ID,
         )
 
-        self.distribution_repository.bulk_create.assert_awaited_once()
-
-        distributions = (
-            self.distribution_repository.bulk_create.await_args.args[0]
+        self.distribution_repository.create_missing.assert_awaited_once_with(
+            order_id=EXPECTED_ORDER_ID,
+            channels=self.all_channels,
+            status=DistributionStatus.PENDING.value,
         )
 
-        assert len(distributions) == 4
+        assert created == self.all_channels
 
-        for distribution in distributions:
-            assert distribution.order_id == 10
-            assert distribution.status == DistributionStatus.PENDING.value
+    @pytest.mark.asyncio
+    async def test_should_not_recreate_existing_distribution(self) -> None:
+        self.distribution_repository.create_missing.side_effect = [
+            self.all_channels,
+            [],
+        ]
+
+        first = await self.use_case.create_distribution(
+            message=self.message,
+            order_id=EXPECTED_ORDER_ID,
+        )
+        second = await self.use_case.create_distribution(
+            message=self.message,
+            order_id=EXPECTED_ORDER_ID,
+        )
+
+        assert first == self.all_channels
+        assert second == []
+        assert (
+            self.distribution_repository.create_missing.await_count
+            == EXPECTED_EXECUTIONS
+        )
 
     @pytest.mark.asyncio
     async def test_should_publish_event_for_all_channels(self) -> None:
         await self.use_case.publish_event(
             message=self.message,
-            order_id=10,
-            lead_id=1,
+            order_id=EXPECTED_ORDER_ID,
+            lead_id=EXPECTED_LEAD_ID,
         )
 
         assert self.publisher.publish.await_count == len(CHANNEL_QUEUES)
@@ -171,8 +211,8 @@ class TestProcessLeadReceivedUseCase:
 
             payload = args[1]
 
-            assert payload["order_id"] == 10
-            assert payload["lead_id"] == 1
+            assert payload["order_id"] == EXPECTED_ORDER_ID
+            assert payload["lead_id"] == EXPECTED_LEAD_ID
             assert payload["channel"] == channel.value
             assert payload["phone"] == "5519999999999"
             assert payload["phone_valid"] is True
@@ -187,8 +227,8 @@ class TestProcessLeadReceivedUseCase:
 
         await self.use_case.publish_event(
             message=message,
-            order_id=10,
-            lead_id=1,
+            order_id=EXPECTED_ORDER_ID,
+            lead_id=EXPECTED_LEAD_ID,
         )
 
         for call in self.publisher.publish.await_args_list:

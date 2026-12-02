@@ -3,9 +3,11 @@ from src.application.messages.lead_received_message import (
 )
 from src.domain.entities.distribution_status import (
     DistributionStatus,
-    DistributionStatusModel,
 )
-from src.domain.enum.distribution_channel import CHANNEL_QUEUES
+from src.domain.enum.distribution_channel import (
+    CHANNEL_QUEUES,
+    DistributionChannel,
+)
 from src.domain.publishers.rabbitmq_publisher import RabbitMQPublisher
 from src.domain.repositories.distribution_repository import (
     DistributionRepository,
@@ -58,25 +60,24 @@ class ProcessLeadReceivedUseCase:
         self,
         message: LeadReceivedMessage,
         order_id: int,
-    ) -> None:
+    ) -> list[str]:
         correlation_id = message.correlation_id
         logger.info(f"[CorrelationID: {correlation_id}] Creating distribution")
 
-        channels = ["SMS", "EMAIL", "CALL_CENTER", "WHATSAPP"]
+        channels = [channel.value for channel in DistributionChannel]
 
-        distributions_objects = [
-            DistributionStatusModel(
-                order_id=order_id,
-                channel=channel,
-                status=DistributionStatus.PENDING.value,
-                lag_seconds=0,
-            )
-            for channel in channels
-        ]
+        created = await self.distribution_repository.create_missing(
+            order_id=order_id,
+            channels=channels,
+            status=DistributionStatus.PENDING.value,
+        )
 
-        await self.distribution_repository.bulk_create(distributions_objects)
+        logger.info(
+            f"[CorrelationID: {correlation_id}] "
+            f"Distribution created for channels: {created}"
+        )
 
-        logger.info(f"[CorrelationID: {correlation_id}] Distribution created")
+        return created
 
     async def publish_event(
         self,
