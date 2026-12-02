@@ -17,6 +17,9 @@ dependencies = [
 line-length = 79
 extend-exclude = ["migrations"]
 
+[tool.pytest.ini_options]
+markers = ["integration: requer MySQL real (docker compose)"]
+
 [tool.ruff.lint]
 preview = true
 select = ["I", "F", "E", "W", "PL", "PT"]

@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import Column, Enum, Index
+from sqlalchemy import Column, Enum, Index, UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 
@@ -23,6 +23,11 @@ class DistributionStatusModel(SQLModel, table=True):
     __tablename__ = "distribution_status"
 
     __table_args__ = (
+        UniqueConstraint(
+            "order_id",
+            "channel",
+            name="uk_distribution_order_channel",
+        ),
         Index(
             "idx_distribution_channel_status",
             "channel",
