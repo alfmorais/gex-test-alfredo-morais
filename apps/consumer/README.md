@@ -139,6 +139,17 @@ make all
 
 Não commitar exports de DLQ. Use `scripts/replay_dlq.py --dry-run` (task 0038) para inspeção local.
 
+### Telefone normalizado e validade
+
+O consumer usa `normalized_phone` (E.164) em `leads.phone` e nos payloads
+`dist.*`. Quando `phone_valid=false`, `leads.phone` fica `NULL` (não gravamos o
+telefone bruto) e a flag `phone_valid` é propagada para que o distributor
+decida o que fazer com o lead.
+
+Migração correspondente: `sql/008_leads_phone_valid.sql`. A stored procedure
+v2 (`sql/006_sp_insert_lead_v2.sql`) recebe o parâmetro `p_phone_valid`; em
+bancos já existentes, aplique os dois scripts manualmente.
+
 * Projeto utiliza UV para gerenciamento de dependências
 * Arquitetura desacoplada e orientada a eventos
 * Processamento assíncrono via RabbitMQ

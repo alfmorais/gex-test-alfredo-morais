@@ -1,5 +1,6 @@
-from datetime import UTC, datetime
-from unittest.mock import AsyncMock
+from datetime import UTC, datetime, timedelta, timezone
+from decimal import Decimal
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -18,6 +19,8 @@ from src.domain.entities.distribution_status import (
 )
 from src.domain.enum.distribution_channel import CHANNEL_QUEUES
 
+EXPECTED_LAG_SECONDS = 1800
+
 
 class TestProcessLeadReceivedUseCase:
     def setup_method(self) -> None:
@@ -31,13 +34,21 @@ class TestProcessLeadReceivedUseCase:
             publisher=self.publisher,
         )
 
-        self.message = LeadReceivedMessage(
+        self.message = self._build_message()
+
+    @staticmethod
+    def _build_message(
+        transaction_time: datetime | None = None,
+        phone_valid: bool = True,
+        normalized_phone: str | None = "5519999999999",
+    ) -> LeadReceivedMessage:
+        return LeadReceivedMessage(
             gateway="gateway",
             headers={},
             correlation_id="corr-123",
             body=LeadBody(
                 transaction_id="tx-123",
-                transaction_time=datetime.now(UTC),
+                transaction_time=transaction_time or datetime.now(UTC),
                 event="order.approved",
                 idempotency_key="idem-123",
                 customer=LeadCustomer(
@@ -46,8 +57,8 @@ class TestProcessLeadReceivedUseCase:
                     email="alfredo@email.com",
                     phone="5519999999999",
                     country="BR",
-                    phone_valid=True,
-                    normalized_phone="5519999999999",
+                    phone_valid=phone_valid,
+                    normalized_phone=normalized_phone,
                     email_valid=True,
                 ),
                 product=LeadProduct(
@@ -58,7 +69,7 @@ class TestProcessLeadReceivedUseCase:
                 ),
                 payment=LeadPayment(
                     status="approved",
-                    amount_usd=99.9,
+                    amount_usd=Decimal("99.90"),
                     method="credit_card",
                 ),
             ),
@@ -92,6 +103,35 @@ class TestProcessLeadReceivedUseCase:
 
         assert kwargs["message"] == self.message
         assert isinstance(kwargs["lag_seconds"], int)
+
+    @pytest.mark.asyncio
+    async def test_lag_is_equal_for_same_instant_in_any_offset(self) -> None:
+        fixed_now = datetime(2026, 5, 5, 1, 0, tzinfo=UTC)
+        minus_five = timezone(timedelta(hours=-5))
+        first_message = self._build_message(
+            transaction_time=datetime(2026, 5, 4, 19, 30, tzinfo=minus_five)
+        )
+        second_message = self._build_message(
+            transaction_time=datetime(2026, 5, 5, 0, 30, tzinfo=UTC)
+        )
+
+        self.lead_repository.insert_lead.return_value = (1, 10)
+
+        with patch(
+            "src.application.use_cases.process_lead_received.utc_now",
+            return_value=fixed_now,
+        ):
+            await self.use_case.call_store_procedure(first_message)
+            first_lag = self.lead_repository.insert_lead.await_args.kwargs[
+                "lag_seconds"
+            ]
+
+            await self.use_case.call_store_procedure(second_message)
+            second_lag = self.lead_repository.insert_lead.await_args.kwargs[
+                "lag_seconds"
+            ]
+
+        assert first_lag == second_lag == EXPECTED_LAG_SECONDS
 
     @pytest.mark.asyncio
     async def test_should_create_distribution(self) -> None:
@@ -135,4 +175,24 @@ class TestProcessLeadReceivedUseCase:
             assert payload["lead_id"] == 1
             assert payload["channel"] == channel.value
             assert payload["phone"] == "5519999999999"
+            assert payload["phone_valid"] is True
             assert payload["correlation_id"] == "corr-123"
+
+    @pytest.mark.asyncio
+    async def test_should_publish_invalid_phone_with_flag(self) -> None:
+        message = self._build_message(
+            phone_valid=False,
+            normalized_phone=None,
+        )
+
+        await self.use_case.publish_event(
+            message=message,
+            order_id=10,
+            lead_id=1,
+        )
+
+        for call in self.publisher.publish.await_args_list:
+            payload = call.args[1]
+
+            assert payload["phone"] is None
+            assert payload["phone_valid"] is False

@@ -2,6 +2,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.application.messages.lead_received_message import LeadReceivedMessage
+from src.domain.utils.time import to_utc_naive
 
 
 class MySQLLeadRepository:
@@ -19,7 +20,11 @@ class MySQLLeadRepository:
         product = message.body.product
         payment = message.body.payment
 
-        transaction_time = message.body.transaction_time.replace(tzinfo=None)
+        transaction_time = to_utc_naive(message.body.transaction_time)
+
+        # Telefone inválido é sinalizado em phone_valid; não gravamos o
+        # valor bruto em leads.phone para não persistir dado inválido.
+        phone = customer.normalized_phone if customer.phone_valid else None
 
         result = await self._session.execute(
             text("""
@@ -27,6 +32,7 @@ class MySQLLeadRepository:
                     :name,
                     :email,
                     :phone,
+                    :phone_valid,
                     :gateway,
                     :transaction_id,
                     :product_name,
@@ -40,7 +46,8 @@ class MySQLLeadRepository:
             {
                 "name": customer_name,
                 "email": customer.email,
-                "phone": customer.phone,
+                "phone": phone,
+                "phone_valid": customer.phone_valid,
                 "gateway": message.gateway,
                 "transaction_id": message.body.transaction_id,
                 "product_name": product.name,
