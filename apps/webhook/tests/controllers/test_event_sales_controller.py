@@ -60,7 +60,12 @@ class TestEventSalesController:
         ]
 
         service.decrypt_event.return_value = context
-        service.save_event.return_value = 7
+
+        async def save_event(saved_context):
+            saved_context.raw_payload_id = 7
+            return True
+
+        service.save_event.side_effect = save_event
 
         response = await controller.execute(context)
 
@@ -92,6 +97,7 @@ class TestEventSalesController:
 
         service.decrypt_event.return_value = decrypt_context
         service.validate_event.return_value = validated_context
+        service.save_event.return_value = True
 
         response = await controller.execute(context)
 
@@ -105,7 +111,12 @@ class TestEventSalesController:
         self,
     ):
         repository = AsyncMock()
-        repository.save.return_value = 42
+
+        async def save(raw_payload):
+            raw_payload.id = 42
+            return True
+
+        repository.save.side_effect = save
 
         publisher = AsyncMock()
         service = LousEventSalesService(
@@ -160,7 +171,7 @@ class TestEventSalesController:
     @pytest.mark.asyncio
     async def test_lous_envelope_body_fails_schema(self):
         repository = AsyncMock()
-        repository.save.return_value = 43
+        repository.save.return_value = True
 
         publisher = AsyncMock()
         service = LousEventSalesService(
@@ -219,7 +230,12 @@ class TestEventSalesController:
         self,
     ):
         repository = AsyncMock()
-        repository.save.return_value = 44
+
+        async def save(raw_payload):
+            raw_payload.id = 44
+            return True
+
+        repository.save.side_effect = save
 
         publisher = AsyncMock()
         service = GrummerEventSalesService(
@@ -269,7 +285,12 @@ class TestEventSalesController:
     ):
         context.parse_error = "invalid_json"
         context.raw_text = "nao-json"
-        service.save_event.return_value = 7
+
+        async def save_event(saved_context):
+            saved_context.raw_payload_id = 7
+            return True
+
+        service.save_event.side_effect = save_event
 
         response = await controller.execute(context)
 
@@ -308,6 +329,35 @@ class TestEventSalesController:
         service.publish_event.assert_not_called()
 
     @pytest.mark.asyncio
+    async def test_does_not_publish_when_claim_lost(
+        self,
+        controller,
+        service,
+        context,
+    ):
+        payload = MagicMock()
+        payload.body.event = "order.approved"
+        payload.body.payment.status = "approved"
+
+        context.schema_valid = True
+        context.duplicate = False
+        context.validated_body = payload
+
+        service.decrypt_event.return_value = context
+        service.validate_event.return_value = context
+        service.check_idempotency.return_value = context
+        service.save_event.return_value = False
+
+        response = await controller.execute(context)
+
+        assert isinstance(response, JSONResponse)
+        assert response.status_code == status.HTTP_200_OK
+        assert response.body == b'{"status":"duplicate"}'
+
+        service.save_event.assert_awaited_once()
+        service.publish_event.assert_not_called()
+
+    @pytest.mark.asyncio
     async def test_execute_lead_received(
         self,
         controller,
@@ -328,6 +378,7 @@ class TestEventSalesController:
         service.decrypt_event.return_value = context
         service.validate_event.return_value = context
         service.check_idempotency.return_value = context
+        service.save_event.return_value = True
 
         response = await controller.execute(context)
 
@@ -355,6 +406,7 @@ class TestEventSalesController:
         service.decrypt_event.return_value = context
         service.validate_event.return_value = context
         service.check_idempotency.return_value = context
+        service.save_event.return_value = True
 
         response = await controller.execute(context)
 
