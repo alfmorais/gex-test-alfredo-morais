@@ -40,7 +40,7 @@ class EventSalesBaseService(EventSalesInterface):
         context.duplicate = False
         return context
 
-    async def save_event(self, context: SalesEventContext) -> int | None:
+    async def save_event(self, context: SalesEventContext) -> bool:
         idempotency_key = (
             context.validated_body.body.idempotency_key
             if context.validated_body
@@ -75,9 +75,9 @@ class EventSalesBaseService(EventSalesInterface):
             decrypted_body=context.decrypted_body,
             raw_payload=persisted_body,
         )
-        raw_payload_id = await self._repository.save(raw_payload_object)
-        context.raw_payload_id = raw_payload_id
-        return raw_payload_id
+        claimed = await self._repository.save(raw_payload_object)
+        context.raw_payload_id = raw_payload_object.id if claimed else None
+        return claimed
 
     async def publish_event(self, queue_name: str, payload: dict) -> bool:
         await self._publisher.publish(queue_name=queue_name, payload=payload)

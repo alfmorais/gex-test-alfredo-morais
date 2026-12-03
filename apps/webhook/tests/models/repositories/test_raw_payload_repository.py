@@ -32,11 +32,10 @@ class TestRawPayloadRepository:
         session,
     ):
         raw_payload = MagicMock(spec=RawPayload)
-        raw_payload.id = 42
 
         result = await repository.save(raw_payload)
 
-        assert result == 42
+        assert result is True
 
         session.add.assert_called_once_with(raw_payload)
         session.flush.assert_awaited_once()
@@ -44,7 +43,7 @@ class TestRawPayloadRepository:
         session.rollback.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_save_integrity_error(
+    async def test_save_returns_false_on_duplicate_key(
         self,
         repository,
         session,
@@ -54,12 +53,34 @@ class TestRawPayloadRepository:
         session.commit.side_effect = IntegrityError(
             statement="INSERT",
             params={},
-            orig=Exception(),
+            orig=Exception(1062, "Duplicate entry"),
         )
 
         result = await repository.save(raw_payload)
 
-        assert result is None
+        assert result is False
+
+        session.add.assert_called_once_with(raw_payload)
+        session.flush.assert_awaited_once()
+        session.commit.assert_awaited_once()
+        session.rollback.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_save_reraises_other_integrity_errors(
+        self,
+        repository,
+        session,
+    ):
+        raw_payload = MagicMock(spec=RawPayload)
+
+        session.commit.side_effect = IntegrityError(
+            statement="INSERT",
+            params={},
+            orig=Exception(1048, "Column cannot be null"),
+        )
+
+        with pytest.raises(IntegrityError):
+            await repository.save(raw_payload)
 
         session.add.assert_called_once_with(raw_payload)
         session.flush.assert_awaited_once()

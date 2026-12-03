@@ -4,22 +4,30 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models.entities.raw_payload import RawPayload
 
+DUPLICATE_KEY_ERROR = 1062
+
+
+def _is_duplicate_key(error: IntegrityError) -> bool:
+    orig = error.orig
+    return bool(orig and orig.args and orig.args[0] == DUPLICATE_KEY_ERROR)
+
 
 class RawPayloadRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def save(self, raw_payload: RawPayload) -> int | None:
+    async def save(self, raw_payload: RawPayload) -> bool:
         try:
             self.session.add(raw_payload)
             await self.session.flush()
-            raw_payload_id = raw_payload.id
             await self.session.commit()
-            return raw_payload_id
+            return True
 
-        except IntegrityError:
+        except IntegrityError as error:
             await self.session.rollback()
-            return None
+            if _is_duplicate_key(error):
+                return False
+            raise
 
     async def exists(self, idempotency_key: str) -> bool:
         statement = (

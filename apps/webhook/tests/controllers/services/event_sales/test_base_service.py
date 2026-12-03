@@ -124,7 +124,11 @@ class TestEventSalesBaseService:
         service,
         repository,
     ):
-        repository.save.return_value = 42
+        async def save(raw_payload):
+            raw_payload.id = 42
+            return True
+
+        repository.save.side_effect = save
 
         context = SalesEventContext(
             correlation_id="corr-id",
@@ -137,7 +141,7 @@ class TestEventSalesBaseService:
 
         result = await service.save_event(context)
 
-        assert result == 42
+        assert result is True
         assert context.raw_payload_id == 42
 
         repository.save.assert_awaited_once()
@@ -148,12 +152,34 @@ class TestEventSalesBaseService:
         assert isinstance(saved_payload.decrypted_body, dict)
 
     @pytest.mark.asyncio
+    async def test_save_event_propagates_claim_loss(
+        self,
+        service,
+        repository,
+    ):
+        repository.save.return_value = False
+
+        context = SalesEventContext(
+            correlation_id="corr-id",
+            gateway="grummer",
+            headers={"content-type": "application/json"},
+            original_body={"foo": "bar"},
+            decrypted_body={"foo": "bar"},
+            validated_body=self.make_validated_body(),
+        )
+
+        result = await service.save_event(context)
+
+        assert result is False
+        assert context.raw_payload_id is None
+
+    @pytest.mark.asyncio
     async def test_save_event_stores_objects_not_strings(
         self,
         service,
         repository,
     ):
-        repository.save.return_value = 45
+        repository.save.return_value = True
 
         context = SalesEventContext(
             correlation_id="corr-id",
@@ -180,7 +206,7 @@ class TestEventSalesBaseService:
         service,
         repository,
     ):
-        repository.save.return_value = 46
+        repository.save.return_value = True
 
         context = SalesEventContext(
             correlation_id="corr-id",
@@ -193,6 +219,7 @@ class TestEventSalesBaseService:
         await service.save_event(context)
 
         raw = repository.save.await_args.args[0]
+        assert raw.idempotency_key is None
         assert raw.decrypted_body is None
         assert isinstance(raw.body, dict)
         assert isinstance(raw.headers, dict)
@@ -204,7 +231,7 @@ class TestEventSalesBaseService:
         service,
         repository,
     ):
-        repository.save.return_value = 43
+        repository.save.return_value = True
 
         context = SalesEventContext(
             correlation_id="corr-id",
@@ -217,10 +244,11 @@ class TestEventSalesBaseService:
 
         result = await service.save_event(context)
 
-        assert result == 43
+        assert result is True
 
         repository.save.assert_awaited_once()
         saved_payload = repository.save.await_args.args[0]
+        assert saved_payload.idempotency_key is None
         assert saved_payload.body == {"_unparsed_text": "nao-json"}
         assert saved_payload.raw_payload == {"_unparsed_text": "nao-json"}
 
