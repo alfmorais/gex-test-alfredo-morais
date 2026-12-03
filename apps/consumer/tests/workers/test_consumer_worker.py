@@ -7,6 +7,7 @@ from src.domain.enum.queue_name import QueueName
 from src.workers.consumer_worker import LeadReceivedWorker
 
 MAX_ATTEMPTS = 3
+ATTEMPTS_UNTIL_SUCCESS = 2
 
 
 class _SessionContext:
@@ -136,6 +137,42 @@ class TestLeadReceivedWorker(_WorkerTestBase):
         self.session.rollback.assert_awaited()
         self.session.commit.assert_awaited_once()
         self.publisher.publish.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_should_open_a_new_session_per_attempt(
+        self,
+    ) -> None:
+        sessions: list[AsyncMock] = []
+
+        def session_factory() -> _SessionContext:
+            session = AsyncMock()
+            sessions.append(session)
+            return _SessionContext(session)
+
+        worker = LeadReceivedWorker(
+            consumer=self.consumer,
+            publisher=self.publisher,
+            session_factory=MagicMock(side_effect=session_factory),
+        )
+        self.use_case.execute.side_effect = [
+            RuntimeError("transient"),
+            None,
+        ]
+
+        with patch(
+            "src.workers.consumer_worker.asyncio.sleep",
+            AsyncMock(),
+        ):
+            await worker.handle(self.payload)
+
+        assert len(sessions) == ATTEMPTS_UNTIL_SUCCESS
+        assert sessions[0] is not sessions[1]
+
+        sessions[0].rollback.assert_awaited_once()
+        sessions[0].commit.assert_not_awaited()
+
+        sessions[1].rollback.assert_not_awaited()
+        sessions[1].commit.assert_awaited_once()
 
     @pytest.mark.asyncio
     async def test_should_send_to_dead_letter_after_all_retries(
